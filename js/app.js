@@ -277,77 +277,110 @@ function bindDetail(main, food) {
   });
 }
 
-// 위키미디어 공용에서 사진 3장을 불러와요 (출처·라이선스 표시)
-// 1) 영어 검색어 + food  2) 영어 검색어  3) 한국어 이름 순서로 찾아서 3장을 채워요.
-const PHOTO_EXCLUDE = ' -drawing -illustration -diagram -logo -map -moth -larva -insect -Köhler';
-const PRODUCE_EXCLUDE = ' -flower -flowers -blossom -inflorescence -herbarium -specimen -bud -tree';
-function searchCommons(query) {
-  const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
-    '&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' + encodeURIComponent(query + ' filetype:bitmap') +
+// ---------- 음식 사진 ----------
+// 1) 직접 확인해서 고정한 사진(PHOTO_PINS)이 있으면 그 사진만 보여줘요.
+// 2) 없으면 한국어 위키백과에서 그 음식 글에 실린 사진 중
+//    파일 이름에 음식 이름(한국어·영어)이 들어간 사진만 골라요.
+// 3) 맞는 사진이 없거나 PHOTO_HIDE에 있는 음식이면 사진 칸을 아예 숨겨요.
+const KO_WIKI_API = 'https://ko.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*';
+// 파일 이름에 들어가 있어도 음식을 구분해 주지 못하는 흔한 영어 단어
+const PHOTO_GENERIC_WORDS = ['food', 'fruit', 'fruits', 'raw', 'meat', 'korean', 'dish', 'fresh', 'glass', 'bottle',
+  'whole', 'slice', 'slices', 'sliced', 'pieces', 'chunks', 'cup', 'jar', 'style', 'fried', 'with', 'and', 'the', 'cut'];
+// 아이콘·국기·지도·그림 같은 파일은 빼요
+const PHOTO_SKIP = /\.(svg|gif|webm|ogv|ogg|tif|tiff|pdf)$|logo|icon|flag|map|emoji|twemoji|diagram|drawing|illustration|painting|blanco|köhler|kohler|herbarium|distribution|blossom|flower|bloom|seedling|solanum|allium|citrus|brassica|prunus|malus|pyrus|cucumis|ipomoea|daucus|lactuca|spinacia|capsicum|infobox|wikibooks|wiktionary|commons-|disambig|question mark|picto|symbol|chart|graph|output/i;
+
+// 음식 이름에서 사진 파일 이름과 비교할 낱말을 만들어요
+function photoTokens(food) {
+  const ko = food.name.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  const tokens = [ko.replace(/\s/g, '')];
+  ko.split(/[\s·]+/).forEach(function (w) { if (w.length >= 2) tokens.push(w); });
+  const term = (typeof photoTerm === 'function' && photoTerm(food.name)) || '';
+  term.toLowerCase().split(/[^a-z]+/).forEach(function (w) {
+    if (w.length >= 4 && PHOTO_GENERIC_WORDS.indexOf(w) === -1) tokens.push(w);
+  });
+  return tokens.map(function (t) { return t.toLowerCase(); })
+    .filter(function (t, i, arr) { return arr.indexOf(t) === i; });
+}
+// 파일 이름이 음식과 관련 있는지 봐요
+function photoMatches(fileTitle, tokens) {
+  const name = fileTitle.replace(/^[^:]+:/, '').replace(/[_\-]/g, ' ').toLowerCase();
+  if (PHOTO_SKIP.test(name)) return false;
+  const compact = name.replace(/\s/g, '');
+  return tokens.some(function (t) {
+    if (/[가-힣]/.test(t)) return compact.indexOf(t) !== -1;
+    // 영어는 낱말 단위로 비교해요 (단수·복수 둘 다: tomato / tomatoes)
+    const stem = t.replace(/(es|s)$/, '');
+    return new RegExp('(^|[^a-z])' + stem + '(s|es)?([^a-z]|$)').test(name);
+  });
+}
+// 위키백과에서 찾아볼 글 제목 후보 (예: "깐 마늘" → 깐 마늘, 깐마늘, 마늘)
+function wikiTitles(food) {
+  const ko = food.name.replace(/\s*\(.*?\)\s*/g, ' ').replace(/[·]/g, ' ').trim();
+  const list = [ko, ko.replace(/\s/g, '')];
+  const words = ko.split(/\s+/);
+  if (words.length > 1) words.slice().reverse().forEach(function (w) { if (w.length >= 2) list.push(w); });
+  return list.filter(function (t, i, arr) { return t && arr.indexOf(t) === i; });
+}
+// 한국어 위키백과 글에 실린 사진 목록을 가져와요
+function wikiArticlePhotos(food) {
+  const titles = wikiTitles(food);
+  const url = KO_WIKI_API + '&redirects=1&prop=pageprops|images&ppprop=disambiguation&imlimit=max&titles=' +
+    encodeURIComponent(titles.join('|'));
+  return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    const q = data && data.query ? data.query : {};
+    const pages = q.pages || [];
+    // 넘겨주기(redirect)·표기 정리를 따라가서 원래 제목 순서대로 맞춰요
+    const resolve = function (t) {
+      (q.normalized || []).forEach(function (n) { if (n.from === t) t = n.to; });
+      (q.redirects || []).forEach(function (n) { if (n.from === t) t = n.to; });
+      return t;
+    };
+    for (let i = 0; i < titles.length; i++) {
+      const page = pages.find(function (p) { return p.title === resolve(titles[i]); });
+      // 없는 글·동음이의어 글은 건너뛰어요
+      if (!page || page.missing || (page.pageprops && page.pageprops.disambiguation !== undefined)) continue;
+      return (page.images || []).map(function (im) { return im.title; });
+    }
+    return [];
+  }).catch(function () { return []; });
+}
+// 사진 파일의 주소·작성자·라이선스를 가져와요 (위키백과·위키미디어 공용 둘 다 돼요)
+function photoInfo(titles, api) {
+  if (!titles.length) return Promise.resolve([]);
+  const url = api + '&titles=' + encodeURIComponent(titles.join('|')) +
     '&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=480';
   return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
-    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
-    pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
-    return pages.filter(function (p) {
-      const info = p.imageinfo && p.imageinfo[0];
-      return info && /jpeg|png|webp/.test(info.mime || '') && info.thumburl;
+    let pages = data && data.query && data.query.pages ? data.query.pages : [];
+    if (!Array.isArray(pages)) pages = Object.values(pages);
+    const norm = function (t) { return t.replace(/^[^:]+:/, '').replace(/_/g, ' '); };
+    return titles.map(function (t) {
+      return pages.find(function (p) { return norm(p.title) === norm(t); });
+    }).filter(function (p) {
+      const info = p && p.imageinfo && p.imageinfo[0];
+      return info && info.thumburl && /jpeg|png|webp/.test(info.mime || 'image/jpeg');
     });
   }).catch(function () { return []; });
 }
-// 위키미디어 파일 이름으로 사진 정보를 가져와요
 function commonsByTitles(titles) {
-  if (!titles.length) return Promise.resolve([]);
-  const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
-    '&titles=' + encodeURIComponent(titles.join('|')) + '&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=480';
-  return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
-    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
-    return titles.map(function (t) {
-      return pages.find(function (p) { return p.title.replace(/_/g, ' ') === t.replace(/_/g, ' '); });
-    }).filter(function (p) { return p && p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl; });
-  }).catch(function () { return []; });
-}
-// 위키데이터에 등록된 음식의 대표 사진 (요리 이름처럼 뜻이 분명한 음식만)
-const DISH_CATS = ['korean', 'chinese', 'western', 'japanese', 'southeast', 'indian', 'latin', 'dessert', 'kimchi', 'alcohol', 'jang', 'grain'];
-function wikidataPhoto(food) {
-  if (DISH_CATS.indexOf(food.cat) === -1) return Promise.resolve([]);
-  const name = food.name.replace(/\s*\(.*?\)\s*/g, '').trim();
-  const url = 'https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=ko&uselang=ko&type=item&limit=1&search=' + encodeURIComponent(name);
-  return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
-    const hit = data && data.search && data.search[0];
-    if (!hit || (hit.label || '').replace(/\s/g, '') !== name.replace(/\s/g, '')) return [];
-    return fetch('https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&property=P18&entity=' + hit.id)
-      .then(function (r) { return r.json(); })
-      .then(function (c) {
-        const claim = c && c.claims && c.claims.P18 && c.claims.P18[0];
-        const file = claim && claim.mainsnak && claim.mainsnak.datavalue && claim.mainsnak.datavalue.value;
-        return file ? commonsByTitles(['File:' + file]) : [];
-      });
-  }).catch(function () { return []; });
+  return photoInfo(titles, 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*');
 }
 
 function loadPhotos(food) {
-  if (typeof photoTerm !== 'function') return;
-  const term = photoTerm(food.name);
-  if (!term) return;
+  const hidden = typeof PHOTO_HIDE !== 'undefined' && PHOTO_HIDE.indexOf(food.name) !== -1;
+  if (hidden) return;
   const pinned = (typeof PHOTO_PINS !== 'undefined' && PHOTO_PINS[food.name]) || [];
-  const exclude = PHOTO_EXCLUDE + (['vegetable', 'fruit'].indexOf(food.cat) !== -1 ? PRODUCE_EXCLUDE : '');
-  const koName = food.name.replace(/\s*\(.*?\)\s*/g, '').trim();
-  const queries = [term + ' food' + exclude, term + exclude, koName];
-  const picks = [];
-  const seen = {};
-  const add = function (list) { list.forEach(function (p) { if (picks.length < 3 && !seen[p.title]) { seen[p.title] = 1; picks.push(p); } }); };
-  commonsByTitles(pinned).then(function (list) {
-    add(list);
-    // 확인해서 고정한 사진이 있으면 그 사진만 보여줘요 (엉뚱한 사진이 섞이지 않게)
-    if (list.length) { show(); return null; }
-    return picks.length >= 3 ? [] : wikidataPhoto(food);
-  }).then(function (list) { if (list === null) return; add(list); next(0); });
-  function next(i) {
-    if (picks.length >= 3 || i >= queries.length) return show();
-    searchCommons(queries[i]).then(function (list) { add(list); next(i + 1); });
+  if (pinned.length) {
+    commonsByTitles(pinned).then(function (list) { show(list.slice(0, 3), true); });
+    return;
   }
-  function show() {
-    if (!picks.length) return;
+  const tokens = photoTokens(food);
+  wikiArticlePhotos(food).then(function (files) {
+    const good = files.filter(function (f) { return photoMatches(f, tokens); }).slice(0, 6);
+    return photoInfo(good, KO_WIKI_API);
+  }).then(function (list) { show(list.slice(0, 3), false); });
+
+  function show(picks, checked) {
+    if (!picks.length) return; // 맞는 사진이 없으면 사진 칸을 숨긴 채로 둬요
     const strip = function (h) { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim(); };
     document.getElementById('photo-grid').innerHTML = picks.map(function (p) {
       const info = p.imageinfo[0];
@@ -358,6 +391,10 @@ function loadPhotos(food) {
         '<img src="' + esc(info.thumburl) + '" alt="' + esc(food.name) + ' 사진" loading="lazy"></a>' +
         '<figcaption>' + esc(artist.slice(0, 40)) + ' · ' + esc(license) + '</figcaption></figure>';
     }).join('');
+    const note = document.querySelector('#photos .photo-note');
+    if (note) note.textContent = checked
+      ? '푸드텔러가 직접 확인한 위키미디어 공용의 자유 이용 사진이에요.'
+      : '한국어 위키백과의 ' + food.name.replace(/\s*\(.*?\)\s*/g, '') + ' 관련 글에 실린 자유 이용 사진이에요.';
     document.getElementById('photos').hidden = false;
   }
 }

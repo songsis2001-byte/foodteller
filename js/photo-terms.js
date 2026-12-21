@@ -164,3 +164,7 @@ var PHOTO_PINS = {
   '베이컨': ["File:Bacon (1).jpg", "File:Bacon in a pan.jpg"],
   '생소시지': ["File:Raw sausages.jpg"]
 };
+
+
+// 위키백과 사진도 엉뚱하게 나오는 음식은 여기에 이름을 넣으면 사진 칸이 숨겨져요.
+var PHOTO_HIDE = [];
