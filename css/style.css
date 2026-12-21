@@ -455,3 +455,7 @@ a.cat-card { color: var(--text); }
 .desc-row dd { margin: 0; font-size: 15px; line-height: 1.7; color: var(--text); }
 @media (max-width: 480px) { .desc-row { flex-direction: column; gap: 4px; } .desc-row dt { flex: none; } }
 @media (min-width: 1024px) { .desc-row dd { font-size: 16px; } }
+
+/* 직접 고른 사진 1장 */
+.photo-grid.single { grid-template-columns: minmax(0, 480px); }
+.photo-grid.single .photo img { aspect-ratio: 4 / 3; }

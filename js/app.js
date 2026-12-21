@@ -374,6 +374,20 @@ function loadPhotos(food) {
   const hidden = typeof PHOTO_HIDE !== 'undefined' && PHOTO_HIDE.indexOf(food.name) !== -1;
   if (hidden) return;
   const pinned = (typeof PHOTO_PINS !== 'undefined' && PHOTO_PINS[food.name]) || [];
+  // 0) 푸드텔러가 직접 골라 사이트에 저장한 Pixabay 사진
+  const local = !pinned.length && typeof PHOTO_LOCAL !== 'undefined' && PHOTO_LOCAL[food.id];
+  if (local) {
+    const grid = document.getElementById('photo-grid');
+    grid.classList.add('single');
+    grid.innerHTML =
+      '<figure class="photo"><a href="https://pixabay.com/photos/id-' + esc(String(local[0])) + '/" target="_blank" rel="noopener">' +
+      '<img src="/images/food/' + esc(food.id) + '.jpg" alt="' + esc(food.name) + ' 사진" loading="lazy"></a>' +
+      '<figcaption>' + esc(String(local[1]).slice(0, 40)) + ' · Pixabay</figcaption></figure>';
+    const n = document.querySelector('#photos .photo-note');
+    if (n) n.textContent = '푸드텔러가 직접 확인해서 고른 Pixabay 무료 사진이에요. 실제 음식과 모양이 조금 다를 수 있어요.';
+    document.getElementById('photos').hidden = false;
+    return;
+  }
   if (pinned.length) {
     commonsByTitles(pinned).then(function (list) { show(list.slice(0, 3), true); });
     return;
