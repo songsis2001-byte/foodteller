@@ -51,7 +51,7 @@ function initHome() {
     const list = FOODS.filter(function (f) { return f.cat === c.id; });
     const sample = list.slice(0, 3).map(function (f) { return f.name; }).join(', ');
     return '<button type="button" class="cat-card' + (c.korean ? ' korean' : '') + '" data-cat="' + c.id + '">' +
-      '<span class="cat-name">' + esc(c.name) + ' <span class="cat-count">' + list.length + '</span></span>' +
+      '<span class="cat-name">' + esc(c.name) + '</span>' +
       '<span class="cat-sample">' + esc(sample) + '…</span>' +
       '</button>';
   }).join('');
