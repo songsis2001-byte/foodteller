@@ -338,8 +338,10 @@ function loadPhotos(food) {
   const add = function (list) { list.forEach(function (p) { if (picks.length < 3 && !seen[p.title]) { seen[p.title] = 1; picks.push(p); } }); };
   commonsByTitles(pinned).then(function (list) {
     add(list);
+    // 확인해서 고정한 사진이 있으면 그 사진만 보여줘요 (엉뚱한 사진이 섞이지 않게)
+    if (list.length) { show(); return null; }
     return picks.length >= 3 ? [] : wikidataPhoto(food);
-  }).then(function (list) { add(list); next(0); });
+  }).then(function (list) { if (list === null) return; add(list); next(0); });
   function next(i) {
     if (picks.length >= 3 || i >= queries.length) return show();
     searchCommons(queries[i]).then(function (list) { add(list); next(i + 1); });
