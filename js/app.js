@@ -29,15 +29,18 @@ function normalize(text) {
   return text.replace(/\s+/g, '').toLowerCase();
 }
 
+function chipList(foods) {
+  return foods.map(function (f) {
+    return '<a class="chip" href="' + foodLink(f) + '">' + esc(f.name) + '</a>';
+  }).join('');
+}
+
 // ---------- 홈 화면 ----------
 
 function initHome() {
   // 1) 많이 찾는 식품 버튼
-  const chips = document.getElementById('popular-chips');
-  chips.innerHTML = FOODS
-    .filter(function (f) { return f.popular; })
-    .map(function (f) { return '<a class="chip" href="' + foodLink(f) + '">' + esc(f.name) + '</a>'; })
-    .join('');
+  document.getElementById('popular-chips').innerHTML =
+    chipList(FOODS.filter(function (f) { return f.popular; }));
 
   // 2) 식품 개수
   document.getElementById('food-count').textContent = FOODS.length + '개 식품';
@@ -45,13 +48,10 @@ function initHome() {
   // 3) 분류 카드
   const grid = document.getElementById('cat-grid');
   grid.innerHTML = CATEGORIES.map(function (c) {
-    const sample = FOODS
-      .filter(function (f) { return f.cat === c.id; })
-      .slice(0, 3)
-      .map(function (f) { return f.name; })
-      .join(', ');
+    const list = FOODS.filter(function (f) { return f.cat === c.id; });
+    const sample = list.slice(0, 3).map(function (f) { return f.name; }).join(', ');
     return '<button type="button" class="cat-card' + (c.korean ? ' korean' : '') + '" data-cat="' + c.id + '">' +
-      '<span class="cat-name">' + esc(c.name) + '</span>' +
+      '<span class="cat-name">' + esc(c.name) + ' <span class="cat-count">' + list.length + '</span></span>' +
       '<span class="cat-sample">' + esc(sample) + '…</span>' +
       '</button>';
   }).join('');
@@ -70,17 +70,14 @@ function initHome() {
 function showCategory(catId) {
   const cat = findCategory(catId);
   const box = document.getElementById('cat-foods');
-  const cards = document.querySelectorAll('.cat-card');
 
-  cards.forEach(function (card) {
+  document.querySelectorAll('.cat-card').forEach(function (card) {
     card.classList.toggle('active', card.dataset.cat === catId);
   });
 
   document.getElementById('cat-foods-title').textContent = cat.name;
-  document.getElementById('cat-foods-list').innerHTML = FOODS
-    .filter(function (f) { return f.cat === catId; })
-    .map(function (f) { return '<a class="chip" href="' + foodLink(f) + '">' + esc(f.name) + '</a>'; })
-    .join('');
+  document.getElementById('cat-foods-list').innerHTML =
+    chipList(FOODS.filter(function (f) { return f.cat === catId; }));
 
   box.hidden = false;
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -157,76 +154,57 @@ function initDetail() {
 
   const cat = findCategory(food.cat);
   document.title = food.name + ' 보관법 - 푸드텔러';
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', food.name + ' 보관법: ' + food.summary);
 
-  const top =
+  let html =
     '<section class="detail-top">' +
       '<nav class="breadcrumb" aria-label="위치"><a href="index.html">홈</a><span aria-hidden="true">›</span>' +
       '<span>' + esc(cat.name) + '</span><span aria-hidden="true">›</span>' +
       '<span class="current">' + esc(food.name) + '</span></nav>' +
-      '<h1>' + esc(food.name) + ' 보관법</h1>';
+      '<h1>' + esc(food.name) + ' 보관법</h1>' +
+      '<p>' + esc(food.summary) + '</p>' +
+      (cat.korean ? '<div class="badges"><span class="badge korean">한국 식품</span></div>' : '') +
+    '</section>';
 
-  // 상세 정보가 아직 없는 식품
-  if (!food.detail) {
-    main.innerHTML = top +
-      '<p>' + esc(food.name) + ' 보관 정보를 준비하고 있어요. 곧 채워 넣을게요.</p></section>' +
-      '<div class="section"><a class="btn" href="index.html">다른 식품 보기</a></div>';
-    return;
-  }
-
-  const d = food.detail;
-  const meta = document.querySelector('meta[name="description"]');
-  if (meta) meta.setAttribute('content', food.name + ' 보관법: ' + d.summary);
-
-  let html = top +
-    '<p>' + esc(d.summary) + '</p>' +
-    '<div class="badges">' +
-      (cat.korean ? '<span class="badge korean">한국 식품</span>' : '') +
-      '<span class="badge">마지막 확인 ' + esc(d.updated) + '</span>' +
-    '</div></section>';
-
-  // 보관 기간
-  html +=
-    '<section class="section"><h2>보관 기간 한눈에</h2>' +
-    '<div class="tabs" role="tablist" aria-label="개봉 여부">' +
-      '<button type="button" class="tab" role="tab" data-state="closed" aria-selected="false">개봉 전</button>' +
+  // 보관 기간 (개봉 후 정보가 있는 식품만 버튼이 생겨요)
+  html += '<section class="section"><h2>보관 기간 한눈에</h2>';
+  if (food.opened) {
+    html += '<div class="tabs" role="tablist" aria-label="개봉 여부">' +
+      '<button type="button" class="tab" role="tab" data-state="storage" aria-selected="false">개봉 전</button>' +
       '<button type="button" class="tab" role="tab" data-state="opened" aria-selected="true">개봉 후</button>' +
-    '</div>' +
-    '<div id="storage-list" class="storage-list"></div>' +
-    '<p class="note">보관 기간은 보관 상태에 따라 달라질 수 있어요.</p></section>';
+      '</div>';
+  }
+  html += '<div id="storage-list" class="storage-list"></div>' +
+    '<p class="note">보관 기간은 일반적인 참고값이에요. 냉동 기간은 안전이 아니라 맛을 기준으로 한 값이에요.</p></section>';
 
   // 보관 방법
   html += '<section class="section"><h2>이렇게 보관하세요</h2><ol class="steps">' +
-    d.tips.map(function (t, i) {
+    food.tips.map(function (t, i) {
       return '<li><span class="num">' + (i + 1) + '</span><span>' + esc(t) + '</span></li>';
     }).join('') + '</ol></section>';
 
   // 버리는 신호
   html += '<section class="section"><h2>이럴 땐 버리세요</h2><div class="danger">' +
     '<div class="danger-head"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l8.5 15H1.5z" fill="none" stroke="#A3372A" stroke-width="2" stroke-linejoin="round"/><line x1="10" y1="8" x2="10" y2="11.5" stroke="#A3372A" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.3" r="1.1" fill="#A3372A"/></svg>이런 신호가 보이면 먹지 마세요</div>' +
-    '<ul>' + d.discard.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></section>';
+    '<ul>' + food.discard.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+    '<p class="note"><a href="guide-spoilage.html">상했는지 확인하는 법 자세히 보기 ›</a></p></section>';
 
-  // 광고 자리
-  html += '<section class="section"><!-- 애드센스 승인 후 광고 코드 --><div class="ad-slot">광고 영역</div></section>';
-
-  // 자주 묻는 질문
-  if (d.faq && d.faq.length) {
-    html += '<section class="section"><h2>자주 묻는 질문</h2>' +
-      d.faq.map(function (f) {
-        return '<details class="faq"><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>';
-      }).join('') + '</section>';
-  }
-
-  // 함께 보면 좋은 식품
-  const related = (d.related || []).map(findFood).filter(Boolean);
+  // 같은 분류의 다른 식품
+  const related = FOODS.filter(function (f) { return f.cat === food.cat && f.id !== food.id; }).slice(0, 6);
   if (related.length) {
-    html += '<section class="section"><h2>함께 보면 좋은 식품</h2><div class="related">' +
+    html += '<section class="section"><h2>' + esc(cat.name) + ' 다른 식품</h2><div class="related">' +
       related.map(function (f) { return '<a href="' + foodLink(f) + '">' + esc(f.name) + '</a>'; }).join('') +
       '</div></section>';
   }
 
   // 출처와 안내
-  html += '<section class="sources"><h2>참고 자료</h2><p>' + esc(d.sources.join(', ')) + '</p>' +
-    '<p class="disclaimer">보관 기간은 일반적인 참고용 가이드입니다. 포장에 적힌 보관 방법과 날짜를 먼저 따르고, 상태가 이상하면 드시지 마세요.</p></section>';
+  html += '<section class="sources"><h2>참고 자료</h2><ul class="source-list">' +
+    food.sources.map(function (key) {
+      const s = SOURCES[key];
+      return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name) + '</a></li>';
+    }).join('') + '</ul>' +
+    '<p class="disclaimer">보관 기간은 일반적인 참고용 가이드입니다. 포장에 적힌 보관 방법과 날짜를 먼저 따르고, 냄새·색·상태가 이상하면 드시지 마세요.</p></section>';
 
   main.innerHTML = html;
 
@@ -235,18 +213,17 @@ function initDetail() {
   tabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
       tabs.forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
-      renderStorage(d, tab.dataset.state);
+      renderStorage(food, food[tab.dataset.state]);
     });
   });
-  renderStorage(d, 'opened');
+  renderStorage(food, food.opened || food.storage);
 }
 
 // 실온/냉장/냉동 카드를 그려요
-function renderStorage(d, state) {
-  const values = d.storage[state];
+function renderStorage(food, values) {
   document.getElementById('storage-list').innerHTML = ['room', 'fridge', 'freezer'].map(function (key) {
     const info = STORAGE_INFO[key];
-    const isRec = d.recommend === key;
+    const isRec = food.recommend === key;
     return '<div class="storage ' + key + (isRec ? ' recommend' : '') + '">' +
       '<div class="icon">' + info.icon + '</div>' +
       '<div><span class="label">' + info.label + (isRec ? ' · 추천' : '') + '</span>' +
@@ -258,6 +235,6 @@ function renderStorage(d, state) {
 
 if (document.getElementById('food-detail')) {
   initDetail();
-} else {
+} else if (document.getElementById('cat-grid')) {
   initHome();
 }

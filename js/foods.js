@@ -2,11 +2,27 @@
 // ------------------------------------------------------------
 // 식품을 추가하거나 고칠 때는 이 파일만 수정하면 돼요.
 //
-// [기간] 표시는 아직 확인되지 않은 자리예요.
-// 반드시 식약처, 농촌진흥청, USDA FoodKeeper 같은 출처를 확인한 뒤
-// "3~5일", "1~2개월"처럼 실제 값으로 바꿔 주세요.
-// 확인하지 않은 숫자는 넣지 마세요.
+// 보관 기간 원칙
+// - 숫자는 아래 SOURCES에 적힌 공공기관·전문기관 자료에 있는 것만 썼어요.
+// - 공식 숫자가 없는 식품은 기간을 지어내지 않고
+//   "포장 표시 기한까지", "가능한 빨리"처럼 보관 방법으로 적었어요.
+// - 냉동 기간은 안전이 아니라 맛(품질) 기준이에요.
 // ------------------------------------------------------------
+
+const SOURCES = {
+  chart: { name: 'FoodSafety.gov 냉장·냉동 보관표 (미국 정부)', url: 'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts' },
+  leftovers: { name: 'USDA FSIS 남은 음식과 식품안전', url: 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety' },
+  mold: { name: 'USDA FSIS 곰팡이 핀 음식 안내', url: 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/molds-food-are-they-dangerous' },
+  mfds: { name: '식품의약품안전처 냉장고 안전 수칙·소비기한 안내', url: 'https://www.mfds.go.kr' },
+  dates: { name: '대한민국 정책브리핑 소비기한 표시제 안내', url: 'https://www.korea.kr/news/policyNewsView.do?newsId=148911057' },
+  rda: { name: '농촌진흥청 감자 저장 요령', url: 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=155969269' },
+  kimchi: { name: '김치 저장 온도 연구 (한국식품개발연구원, 1990)', url: 'https://koreascience.or.kr/article/JAKO199003041963954.page' },
+  kimchi2: { name: '주간경향 김치 보관 (세계김치연구소 인터뷰)', url: 'https://weekly.khan.co.kr/article/202112031513441' },
+  rice: { name: '식품안전정보원 바실루스 세레우스 안내 (YTN 보도)', url: 'https://www.ytn.co.kr/_ln/0103_202611080630111281' },
+  makgeolli: { name: '막걸리 보관 기간 보도 (시사저널·비즈한국)', url: 'https://www.sidae.com/article/2018101111208020031' },
+  wine: { name: 'Decanter 개봉한 와인 보관 기간', url: 'https://www.decanter.com/?p=296127' },
+  sauce: { name: '경향신문 소스 보관 기사 (USDA 기준 인용)', url: 'https://lady.khan.co.kr/cooking/article/202306131751001' }
+};
 
 const CATEGORIES = [
   { id: 'vegetable', name: '채소', korean: false },
@@ -18,112 +34,796 @@ const CATEGORIES = [
   { id: 'kimchi', name: '김치·반찬', korean: true },
   { id: 'jang', name: '장류·양념', korean: true },
   { id: 'sauce', name: '소스', korean: false },
-  { id: 'leftover', name: '남은 음식', korean: true }
+  { id: 'leftover', name: '남은 음식', korean: true },
+  { id: 'korean', name: '한식', korean: true },
+  { id: 'chinese', name: '중식', korean: false },
+  { id: 'western', name: '양식', korean: false },
+  { id: 'japanese', name: '일식', korean: false },
+  { id: 'alcohol', name: '술', korean: false }
 ];
 
+// ---------- 자주 쓰는 문구 ----------
+const ROOM_2H = '2시간 이내 (32℃ 이상이면 1시간)';
+const DISCARD_COOKED = [
+  '실온에 2시간 넘게 둔 경우 (더운 날 32℃ 이상이면 1시간)',
+  '냉장 보관 4일이 지났을 때',
+  '시큼하거나 쉰 냄새, 끈적임, 곰팡이가 보일 때'
+];
+
+// ---------- 조리 음식 틀 ----------
+// 남은 조리 음식은 USDA 기준 냉장 3~4일, 실온 2시간 이내가 기본이에요.
+function cooked(id, name, cat, extra) {
+  return Object.assign({
+    id: id, name: name, cat: cat,
+    summary: '조리 후 2시간 안에 식혀서 냉장 보관하고, 3~4일 안에 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '2~6개월' },
+    recommend: 'fridge',
+    tips: [
+      '얕은 용기에 나눠 담아 빨리 식힌 뒤 냉장고에 넣기',
+      '뚜껑을 덮거나 밀폐 용기에 담아 보관하기',
+      '먹을 때는 속까지 뜨겁게 데우기 (중심 온도 74℃)'
+    ],
+    discard: DISCARD_COOKED,
+    sources: ['leftovers', 'chart', 'mfds']
+  }, extra || {});
+}
+
+// 국물 요리: 수프·스튜 기준 냉장 3~4일, 냉동 2~3개월
+function soup(id, name, cat, extra) {
+  return cooked(id, name, cat, Object.assign({
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '2~3개월' },
+    tips: [
+      '큰 냄비째 두지 말고 작은 용기에 나눠 빨리 식히기',
+      '데울 때는 국물이 팔팔 끓을 때까지 가열하기',
+      '냉동할 때는 한 번 먹을 양씩 나누고 날짜 적기'
+    ]
+  }, extra || {}));
+}
+
+// 밥이 들어간 요리: 바실루스 세레우스 때문에 더 조심해야 해요
+function riceDish(id, name, cat, extra) {
+  return cooked(id, name, cat, Object.assign({
+    summary: '밥 요리는 실온에 두지 말고 바로 식혀 냉장 또는 냉동하세요. 다시 데워도 없어지지 않는 독소가 생길 수 있어요.',
+    storage: { room: '2시간 넘기지 않기', fridge: '1일 이내 권장', freezer: '가능 (한 끼씩 소분)' },
+    tips: [
+      '먹고 남으면 바로 한 끼 분량씩 나눠 빨리 식히기',
+      '오래 둘 거라면 냉장보다 냉동하기',
+      '데울 때는 한 번만, 속까지 뜨겁게 데우기'
+    ],
+    discard: [
+      '실온에 2시간 넘게 둔 밥 요리 (다시 데워도 독소가 남을 수 있어요)',
+      '냉장 보관이 하루를 넘겼을 때',
+      '쉰 냄새가 나거나 끈적일 때'
+    ],
+    sources: ['rice', 'leftovers', 'mfds']
+  }, extra || {}));
+}
+
+// 튀김·치킨류: 냉동은 치킨너겟·패티 기준 1~3개월
+function fried(id, name, cat, extra) {
+  return cooked(id, name, cat, Object.assign({
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '1~3개월' },
+    tips: [
+      '종이 상자째 두지 말고 밀폐 용기나 지퍼백에 옮겨 담기',
+      '데울 때는 에어프라이어나 오븐을 쓰면 바삭함이 살아나요',
+      '속까지 뜨겁게 데우기 (중심 온도 74℃)'
+    ]
+  }, extra || {}));
+}
+
+// 날생선 요리: 손질된 날것은 가장 빨리 상해요
+function rawFish(id, name, cat, extra) {
+  return Object.assign({
+    id: id, name: name, cat: cat,
+    summary: '날생선은 사 온 날 바로 먹는 것이 가장 안전해요. 실온에 두지 마세요.',
+    storage: { room: '두지 않기', fridge: '당일 섭취 권장', freezer: '가능하지만 식감이 변해요' },
+    recommend: 'fridge',
+    tips: [
+      '사 오면 바로 냉장고 가장 안쪽에 넣기',
+      '먹을 만큼만 꺼내고 남은 것은 다시 실온에 두지 않기',
+      '간장, 와사비와 따로 두어 물기가 생기지 않게 하기'
+    ],
+    discard: [
+      '실온에 오래 둔 경우',
+      '비린내가 심하거나 표면이 끈적일 때',
+      '색이 탁하게 변했을 때'
+    ],
+    sources: ['chart', 'mfds']
+  }, extra || {});
+}
+
+// ------------------------------------------------------------
 // 식품 목록
-// id: 주소에 쓰이는 영어 이름 (food.html?id=gochujang)
-// cat: 위 CATEGORIES의 id
+// storage: 개봉 전(또는 기본) 보관 / opened: 개봉 후 보관 (있을 때만 버튼이 생겨요)
+// recommend: room(실온) / fridge(냉장) / freezer(냉동) 중 추천
 // popular: true면 홈 화면 "많이 찾는 식품"에 나와요
-// detail: 상세 정보 (없으면 "준비 중"으로 표시돼요)
+// ------------------------------------------------------------
 const FOODS = [
-  // 채소
-  { id: 'green-onion', name: '대파', cat: 'vegetable', popular: true },
-  { id: 'peeled-garlic', name: '깐 마늘', cat: 'vegetable', popular: true },
-  { id: 'onion', name: '양파', cat: 'vegetable' },
-  { id: 'potato', name: '감자', cat: 'vegetable' },
-  { id: 'lettuce', name: '상추', cat: 'vegetable' },
-
-  // 과일
-  { id: 'apple', name: '사과', cat: 'fruit' },
-  { id: 'banana', name: '바나나', cat: 'fruit' },
-  { id: 'strawberry', name: '딸기', cat: 'fruit' },
-  { id: 'tangerine', name: '귤', cat: 'fruit' },
-  { id: 'cut-watermelon', name: '자른 수박', cat: 'fruit' },
-
-  // 육류
-  { id: 'pork', name: '돼지고기', cat: 'meat' },
-  { id: 'beef', name: '소고기', cat: 'meat' },
-  { id: 'chicken', name: '닭고기', cat: 'meat' },
-  { id: 'ground-meat', name: '다진 고기', cat: 'meat' },
-  { id: 'ham-sausage', name: '햄·소시지', cat: 'meat' },
-
-  // 해산물
-  { id: 'mackerel', name: '고등어', cat: 'seafood' },
-  { id: 'squid', name: '오징어', cat: 'seafood' },
-  { id: 'shrimp', name: '새우', cat: 'seafood' },
-  { id: 'oyster', name: '굴', cat: 'seafood' },
-  { id: 'sashimi', name: '생선회', cat: 'seafood' },
-
-  // 달걀·유제품
-  { id: 'egg', name: '달걀', cat: 'dairy' },
-  { id: 'milk', name: '우유', cat: 'dairy' },
-  { id: 'yogurt', name: '요거트', cat: 'dairy' },
-  { id: 'cheese', name: '치즈', cat: 'dairy' },
-  { id: 'butter', name: '버터', cat: 'dairy' },
-
-  // 두부·밥·떡·빵
-  { id: 'tofu', name: '두부', cat: 'grain', popular: true },
-  { id: 'cooked-rice', name: '밥', cat: 'grain', popular: true },
-  { id: 'garaetteok', name: '가래떡', cat: 'grain' },
-  { id: 'bread', name: '식빵', cat: 'grain' },
-  { id: 'frozen-dumpling', name: '냉동만두', cat: 'grain' },
-
-  // 김치·반찬
-  { id: 'kimchi', name: '배추김치', cat: 'kimchi' },
-  { id: 'kkakdugi', name: '깍두기', cat: 'kimchi' },
-  { id: 'namul', name: '나물무침', cat: 'kimchi' },
-  { id: 'anchovy-stirfry', name: '멸치볶음', cat: 'kimchi' },
-  { id: 'soup-stew', name: '국·찌개', cat: 'kimchi' },
-
-  // 장류·양념
+  // ===== 채소 =====
   {
-    id: 'gochujang',
-    name: '고추장',
-    cat: 'jang',
-    popular: true,
-    detail: {
-      summary: '개봉 후에는 냉장 보관이 기본이에요. 젖은 숟가락이 들어가지 않게 하는 것이 가장 중요해요.',
-      updated: '2026.12',
-      recommend: 'fridge', // room(실온) / fridge(냉장) / freezer(냉동) 중 추천 보관법
-      storage: {
-        closed: { room: '[기간]', fridge: '[기간]', freezer: '[기간]' },
-        opened: { room: '권장하지 않음', fridge: '[기간]', freezer: '[기간]' }
-      },
-      tips: [
-        '물기 없는 깨끗한 숟가락으로 덜어 쓰기',
-        '쓴 뒤에는 뚜껑을 꼭 닫아 냉장고 안쪽에 두기',
-        '통에 개봉 날짜를 적어 두기'
-      ],
-      discard: [
-        '표면이나 뚜껑 주변에 곰팡이가 보일 때',
-        '평소와 다른 시큼하거나 쿰쿰한 냄새가 날 때',
-        '통이 부풀어 있거나 거품이 생겼을 때'
-      ],
-      faq: [
-        { q: '고추장 위에 하얀 게 생겼어요. 괜찮나요?', a: '[출처 확인 후 답변 입력]' },
-        { q: '실온에 하루 뒀는데 먹어도 되나요?', a: '[출처 확인 후 답변 입력]' }
-      ],
-      related: ['doenjang', 'ssamjang', 'gochugaru'],
-      sources: ['식품의약품안전처', '농촌진흥청', 'USDA FoodKeeper (CC0)']
-    }
+    id: 'green-onion', name: '대파', cat: 'vegetable', popular: true,
+    summary: '냉장 보관하고, 오래 둘 거라면 썰어서 냉동하는 게 가장 편해요.',
+    storage: { room: '서늘한 곳에서 짧게', fridge: '물기 없이 채소칸', freezer: '가능 (썰어서 소분)' },
+    recommend: 'fridge',
+    tips: ['씻었다면 물기를 완전히 말린 뒤 보관하기', '흰 부분과 초록 부분을 나눠 키친타월에 싸서 냉장하기', '송송 썰어 지퍼백에 넣어 냉동하면 바로 요리에 쓸 수 있어요'],
+    discard: ['물러지고 진액이 나올 때', '곰팡이가 보일 때', '시큼한 냄새가 날 때'],
+    sources: ['mold', 'mfds']
   },
-  { id: 'doenjang', name: '된장', cat: 'jang' },
-  { id: 'soy-sauce', name: '간장', cat: 'jang' },
-  { id: 'gochugaru', name: '고춧가루', cat: 'jang' },
-  { id: 'sesame-oil', name: '참기름', cat: 'jang' },
+  {
+    id: 'peeled-garlic', name: '깐 마늘', cat: 'vegetable', popular: true,
+    summary: '깐 마늘은 냉장 보관하고, 많으면 다지거나 통째로 냉동하세요. 통마늘은 서늘하고 통풍이 잘되는 곳이 좋아요.',
+    storage: { room: '깐 마늘은 권장하지 않음', fridge: '밀폐 용기에 냉장', freezer: '가능 (통째 또는 다져서)' },
+    recommend: 'fridge',
+    tips: ['물기를 닦고 밀폐 용기에 키친타월을 깔아 냉장하기', '다진 마늘은 얇게 펴서 냉동한 뒤 조각내 쓰기', '통마늘은 껍질째 망이나 종이봉투에 담아 그늘에 두기'],
+    discard: ['곰팡이가 피었을 때', '물러지고 갈색으로 변했을 때', '시큼하거나 이상한 냄새가 날 때'],
+    sources: ['mold', 'mfds']
+  },
+  {
+    id: 'onion', name: '양파', cat: 'vegetable',
+    summary: '껍질째인 양파는 통풍이 잘되는 서늘한 그늘에, 썬 양파는 밀폐해서 냉장하세요.',
+    storage: { room: '껍질째 서늘한 그늘', fridge: '썬 양파는 밀폐 냉장', freezer: '가능 (썰어서)' },
+    recommend: 'room',
+    tips: ['망이나 종이봉투에 담아 바람이 통하게 두기', '감자와 떨어뜨려 보관하기', '썬 양파는 랩으로 싸서 냉장하고 빨리 쓰기'],
+    discard: ['물러지고 즙이 나올 때', '곰팡이가 보일 때', '썩은 냄새가 날 때'],
+    sources: ['mold', 'mfds']
+  },
+  {
+    id: 'potato', name: '감자', cat: 'vegetable',
+    summary: '빛이 들지 않고 서늘하며 바람이 잘 통하는 곳에 두세요. 싹과 초록색 부분은 반드시 도려내세요.',
+    storage: { room: '서늘하고 어두운 곳', fridge: '가능 (단맛이 늘 수 있음)', freezer: '생감자는 권장하지 않음' },
+    recommend: 'room',
+    tips: ['바람이 통하는 상자에 담되 빽빽하게 쌓지 않기', '햇빛이 들지 않는 그늘에 두고 양파와 따로 보관하기', '싹이나 초록색으로 변한 부분은 넉넉히 도려내기'],
+    discard: ['넓게 초록색으로 변했을 때', '물러지고 썩은 냄새가 날 때', '싹이 많이 자라 쭈글쭈글해졌을 때'],
+    sources: ['rda', 'mfds']
+  },
+  {
+    id: 'lettuce', name: '상추', cat: 'vegetable',
+    summary: '씻지 않은 채로 키친타월에 싸서 냉장고 채소칸에 보관하고 빨리 드세요.',
+    storage: { room: '권장하지 않음', fridge: '씻지 않고 채소칸', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['먹기 직전에 씻기', '젖은 키친타월이나 신문지로 감싸 밀폐 용기에 넣기', '시든 잎은 골라내 다른 잎까지 무르지 않게 하기'],
+    discard: ['잎이 물러지고 미끈거릴 때', '검게 변하거나 곰팡이가 보일 때', '이상한 냄새가 날 때'],
+    sources: ['mold', 'mfds']
+  },
 
-  // 소스
-  { id: 'ketchup', name: '케첩', cat: 'sauce' },
-  { id: 'mayonnaise', name: '마요네즈', cat: 'sauce' },
-  { id: 'oyster-sauce', name: '굴소스', cat: 'sauce' },
-  { id: 'ssamjang', name: '쌈장', cat: 'sauce' },
-  { id: 'salad-dressing', name: '샐러드드레싱', cat: 'sauce' },
+  // ===== 과일 =====
+  {
+    id: 'apple', name: '사과', cat: 'fruit',
+    summary: '하나씩 비닐이나 랩에 싸서 냉장하면 오래가요. 다른 과일과는 떨어뜨려 두세요.',
+    storage: { room: '서늘한 곳에서 짧게', fridge: '랩에 싸서 채소칸', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['하나씩 싸서 보관해 다른 과일이 빨리 익지 않게 하기', '자른 사과는 랩으로 싸서 빨리 먹기', '상처 난 사과부터 먼저 먹기'],
+    discard: ['물러지고 즙이 나올 때', '곰팡이가 보일 때', '술 냄새처럼 발효된 냄새가 날 때'],
+    sources: ['mold', 'mfds']
+  },
+  {
+    id: 'banana', name: '바나나', cat: 'fruit',
+    summary: '실온의 서늘한 곳에 걸어 두세요. 너무 익었다면 껍질을 벗겨 냉동하면 좋아요.',
+    storage: { room: '서늘한 곳에 걸어 두기', fridge: '껍질이 검게 변함', freezer: '가능 (껍질 벗겨서)' },
+    recommend: 'room',
+    tips: ['꼭지를 랩으로 감싸면 덜 빨리 익어요', '바나나 걸이에 걸어 바닥에 닿지 않게 하기', '많이 익은 바나나는 잘라서 냉동해 스무디에 쓰기'],
+    discard: ['껍질이 터지고 속이 물러졌을 때', '곰팡이가 보일 때', '시큼한 발효 냄새가 날 때'],
+    sources: ['mold']
+  },
+  {
+    id: 'strawberry', name: '딸기', cat: 'fruit',
+    summary: '씻지 말고 냉장 보관하다가 먹기 직전에 씻으세요. 무르기 쉬워 빨리 먹는 게 좋아요.',
+    storage: { room: '권장하지 않음', fridge: '씻지 않고 냉장', freezer: '가능 (꼭지 떼고)' },
+    recommend: 'fridge',
+    tips: ['키친타월을 깐 용기에 겹치지 않게 펼쳐 담기', '먹기 직전에 씻기', '곰팡이 핀 딸기는 바로 골라내기'],
+    discard: ['곰팡이가 피었을 때 (무른 과일은 곰팡이 부분만 떼어 먹지 마세요)', '물러지고 즙이 흐를 때', '시큼한 냄새가 날 때'],
+    sources: ['mold']
+  },
+  {
+    id: 'tangerine', name: '귤', cat: 'fruit',
+    summary: '서로 닿지 않게 펼쳐서 서늘한 곳에 두고, 무른 귤은 바로 골라내세요.',
+    storage: { room: '서늘한 곳', fridge: '가능 (채소칸)', freezer: '권장하지 않음' },
+    recommend: 'room',
+    tips: ['상자째 두지 말고 꺼내서 펼쳐 두기', '꼭지가 아래로 가게 두기', '무른 귤은 바로 골라내 다른 귤로 곰팡이가 번지지 않게 하기'],
+    discard: ['곰팡이가 피었을 때', '물러져 즙이 나올 때', '쓴맛이나 발효 냄새가 날 때'],
+    sources: ['mold']
+  },
+  {
+    id: 'cut-watermelon', name: '자른 수박', cat: 'fruit',
+    summary: '자른 수박은 반드시 냉장하세요. 랩을 씌우기보다 먹기 좋게 잘라 밀폐 용기에 담는 게 좋아요.',
+    storage: { room: '두지 않기', fridge: '밀폐 용기에 냉장', freezer: '가능 (갈아 먹을 용도)' },
+    recommend: 'fridge',
+    tips: ['자른 단면에 랩을 씌우기보다 깍둑썰기해 밀폐 용기에 담기', '자를 때 칼과 도마를 깨끗이 하기', '가능한 빨리 먹기'],
+    discard: ['시큼한 냄새가 날 때', '과육이 물러지고 끈적일 때', '거품이 생겼을 때'],
+    sources: ['mfds']
+  },
 
-  // 남은 음식
-  { id: 'leftover-chicken', name: '남은 치킨', cat: 'leftover', popular: true },
-  { id: 'leftover-pizza', name: '남은 피자', cat: 'leftover' },
-  { id: 'leftover-jjajangmyeon', name: '남은 짜장면', cat: 'leftover' },
-  { id: 'leftover-jokbal', name: '남은 족발', cat: 'leftover' },
-  { id: 'leftover-tteokbokki', name: '남은 떡볶이', cat: 'leftover' }
+  // ===== 육류 =====
+  {
+    id: 'pork', name: '돼지고기', cat: 'meat',
+    summary: '생돼지고기(덩어리·목살·삼겹살)는 냉장 3~5일, 냉동 4~12개월 보관할 수 있어요.',
+    storage: { room: '두지 않기', fridge: '3~5일', freezer: '4~12개월' },
+    recommend: 'fridge',
+    tips: ['냉장고 가장 아래 칸에 두어 핏물이 다른 음식에 떨어지지 않게 하기', '바로 안 먹을 건 1회분씩 랩에 싸서 냉동하기', '해동은 냉장실에서 하기'],
+    discard: ['시큼하거나 쉰 냄새가 날 때', '표면이 끈적이고 미끈거릴 때', '회색이나 초록빛으로 변했을 때'],
+    sources: ['chart', 'mfds']
+  },
+  {
+    id: 'beef', name: '소고기', cat: 'meat',
+    summary: '생소고기(스테이크·덩어리)는 냉장 3~5일, 냉동 4~12개월 보관할 수 있어요.',
+    storage: { room: '두지 않기', fridge: '3~5일', freezer: '4~12개월' },
+    recommend: 'fridge',
+    tips: ['키친타월로 핏물을 닦고 랩으로 꼭 싸기', '냉장고 가장 아래 칸에 두기', '해동은 냉장실에서 천천히 하기'],
+    discard: ['시큼하거나 쉰 냄새가 날 때', '표면이 끈적일 때', '갈색을 넘어 초록빛이 돌 때'],
+    sources: ['chart', 'mfds']
+  },
+  {
+    id: 'chicken', name: '닭고기', cat: 'meat',
+    summary: '생닭은 가장 빨리 상하는 고기예요. 냉장 1~2일 안에 요리하고, 아니면 바로 냉동하세요.',
+    storage: { room: '두지 않기', fridge: '1~2일', freezer: '통째 1년, 조각 9개월' },
+    recommend: 'fridge',
+    tips: ['포장째 비닐에 한 번 더 넣어 냉장고 가장 아래 칸에 두기', '생닭은 씻지 말고 바로 조리하기 (물이 튀어 균이 퍼질 수 있어요)', '생닭을 만진 도마와 칼은 바로 씻기'],
+    discard: ['시큼하거나 비린 냄새가 심할 때', '표면이 끈적일 때', '냉장 2일이 지났을 때'],
+    sources: ['chart', 'mfds']
+  },
+  {
+    id: 'ground-meat', name: '다진 고기', cat: 'meat',
+    summary: '다진 고기는 공기에 닿는 면이 넓어 빨리 상해요. 냉장 1~2일, 냉동 3~4개월이에요.',
+    storage: { room: '두지 않기', fridge: '1~2일', freezer: '3~4개월' },
+    recommend: 'freezer',
+    tips: ['바로 안 쓸 건 얇고 납작하게 펴서 냉동하기', '1회분씩 나눠 날짜 적기', '해동한 다진 고기는 다시 얼리기 전에 익히기'],
+    discard: ['시큼한 냄새가 날 때', '끈적이거나 미끈거릴 때', '냉장 2일이 지났을 때'],
+    sources: ['chart', 'leftovers']
+  },
+  {
+    id: 'ham-sausage', name: '햄·소시지', cat: 'meat',
+    summary: '개봉 전에는 포장에 적힌 날짜까지, 개봉 후에는 슬라이스 햄 3~5일, 익힌 소시지 1주 안에 드세요.',
+    storage: { room: '두지 않기', fridge: '포장 표시 기한까지', freezer: '1~2개월' },
+    opened: { room: '두지 않기', fridge: '햄 3~5일, 소시지 1주', freezer: '1~2개월' },
+    recommend: 'fridge',
+    tips: ['개봉 후에는 랩으로 단면을 감싸 밀폐하기', '통조림 햄은 개봉 후 다른 용기에 옮겨 담기', '개봉 날짜를 포장에 적어 두기'],
+    discard: ['표면이 미끈거리고 끈적일 때', '시큼한 냄새가 날 때', '곰팡이가 보일 때 (가공육은 곰팡이 부분만 떼어 먹지 마세요)'],
+    sources: ['chart', 'mold']
+  },
+
+  // ===== 해산물 =====
+  {
+    id: 'mackerel', name: '고등어', cat: 'seafood',
+    summary: '고등어 같은 기름진 생선은 냉장 1~3일, 냉동 2~3개월이에요.',
+    storage: { room: '두지 않기', fridge: '1~3일', freezer: '2~3개월' },
+    recommend: 'fridge',
+    tips: ['내장을 빼고 물기를 닦은 뒤 랩에 싸기', '냉장고 가장 아래 칸이나 가장 찬 곳에 두기', '오래 둘 건 1마리씩 싸서 냉동하기'],
+    discard: ['비린내가 심하고 암모니아 냄새가 날 때', '눈이 흐리고 살이 물러졌을 때', '표면이 끈적일 때'],
+    sources: ['chart', 'mfds']
+  },
+  {
+    id: 'squid', name: '오징어', cat: 'seafood',
+    summary: '생오징어는 냉장 1~3일, 냉동 6~18개월 보관할 수 있어요.',
+    storage: { room: '두지 않기', fridge: '1~3일', freezer: '6~18개월' },
+    recommend: 'fridge',
+    tips: ['내장을 빼고 깨끗이 씻은 뒤 물기를 닦기', '먹기 좋게 잘라 1회분씩 냉동하기', '해동은 냉장실에서 하기'],
+    discard: ['암모니아 냄새가 날 때', '살이 흐물거리고 색이 탁해졌을 때', '표면이 끈적일 때'],
+    sources: ['chart']
+  },
+  {
+    id: 'shrimp', name: '새우', cat: 'seafood',
+    summary: '생새우는 냉장 3~5일, 냉동 6~18개월 보관할 수 있어요.',
+    storage: { room: '두지 않기', fridge: '3~5일', freezer: '6~18개월' },
+    recommend: 'freezer',
+    tips: ['바로 안 먹을 건 냉동하기', '냉동 새우는 해동 후 다시 얼리지 않기', '해동은 냉장실이나 찬물에서 하기'],
+    discard: ['암모니아 냄새가 날 때', '머리가 검게 변하고 살이 물렀을 때', '끈적임이 있을 때'],
+    sources: ['chart']
+  },
+  {
+    id: 'oyster', name: '굴', cat: 'seafood',
+    summary: '깐 굴은 냉장 3~10일, 냉동 3~4개월이에요. 날로 먹을 거라면 산 날 먹는 게 가장 좋아요.',
+    storage: { room: '두지 않기', fridge: '3~10일', freezer: '3~4개월' },
+    recommend: 'fridge',
+    tips: ['물이 빠지지 않게 밀폐 용기에 담아 냉장하기', '날로 먹을 굴은 구입 당일 먹기', '냉동한 굴은 익혀서 먹기'],
+    discard: ['비린내가 심하고 시큼할 때', '물이 탁하고 거품이 생겼을 때', '살이 흐물흐물할 때'],
+    sources: ['chart']
+  },
+  rawFish('sashimi', '생선회', 'seafood'),
+
+  // ===== 달걀·유제품 =====
+  {
+    id: 'egg', name: '달걀', cat: 'dairy',
+    summary: '껍질째 달걀은 냉장 3~5주예요. 삶은 달걀은 1주 안에 드시고, 껍질째 냉동은 하지 마세요.',
+    storage: { room: '권장하지 않음', fridge: '3~5주', freezer: '껍질째 냉동 불가' },
+    recommend: 'fridge',
+    tips: ['포장 용기째 냉장고 안쪽에 두기 (문 쪽은 온도 변화가 커요)', '뾰족한 쪽이 아래로 가게 두기', '삶은 달걀은 냉장 1주 안에 먹기'],
+    discard: ['깨거나 금이 간 달걀', '깨뜨렸을 때 이상한 냄새가 날 때', '흰자가 물처럼 퍼지고 색이 변했을 때'],
+    sources: ['chart', 'mfds']
+  },
+  {
+    id: 'milk', name: '우유', cat: 'dairy',
+    summary: '항상 냉장하고, 개봉 후에는 표시된 날짜와 상관없이 가능한 빨리 드세요.',
+    storage: { room: '두지 않기', fridge: '포장 표시 기한까지', freezer: '권장하지 않음' },
+    opened: { room: '두지 않기', fridge: '가능한 빨리', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['냉장고 문 쪽보다 안쪽에 두기', '마시고 바로 다시 냉장고에 넣기', '입을 대고 마시지 않기'],
+    discard: ['시큼한 냄새가 날 때', '덩어리가 생기거나 분리됐을 때', '팩이 부풀었을 때'],
+    sources: ['mfds', 'dates']
+  },
+  {
+    id: 'yogurt', name: '요거트', cat: 'dairy',
+    summary: '냉장 보관하고, 곰팡이가 보이면 윗부분만 걷어내지 말고 통째로 버리세요.',
+    storage: { room: '두지 않기', fridge: '포장 표시 기한까지', freezer: '권장하지 않음' },
+    opened: { room: '두지 않기', fridge: '가능한 빨리', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['덜어 먹을 때 깨끗한 숟가락 쓰기', '먹고 남은 것은 바로 냉장하기', '개봉 날짜 적어 두기'],
+    discard: ['곰팡이가 보일 때 (통째로 버리기)', '뚜껑이 부풀었을 때', '평소와 다른 쓴맛이나 냄새가 날 때'],
+    sources: ['mold', 'mfds']
+  },
+  {
+    id: 'cheese', name: '치즈', cat: 'dairy',
+    summary: '단단한 치즈는 곰팡이 주변을 2.5cm 이상 잘라내면 되지만, 무른 치즈와 슬라이스 치즈는 버려야 해요.',
+    storage: { room: '두지 않기', fridge: '포장 표시 기한까지', freezer: '단단한 치즈는 가능' },
+    opened: { room: '두지 않기', fridge: '밀봉해서 냉장', freezer: '단단한 치즈는 가능' },
+    recommend: 'fridge',
+    tips: ['개봉 후 랩이나 종이로 감싸 밀폐 용기에 넣기', '슬라이스 치즈는 한 장씩 떼어 쓰고 바로 닫기', '단단한 치즈는 냉동하면 요리용으로 쓸 수 있어요'],
+    discard: ['무른 치즈(크림치즈, 코티지치즈)에 곰팡이가 생겼을 때', '슬라이스·가루 치즈에 곰팡이가 생겼을 때', '시큼하거나 이상한 냄새가 날 때'],
+    sources: ['mold']
+  },
+  {
+    id: 'butter', name: '버터', cat: 'dairy',
+    summary: '냉장 보관하고, 많으면 소분해서 냉동하세요. 냄새를 잘 흡수하니 꼭 밀봉하세요.',
+    storage: { room: '권장하지 않음', fridge: '포장 표시 기한까지', freezer: '가능 (소분해서)' },
+    recommend: 'fridge',
+    tips: ['은박 포장째 밀폐 용기에 넣기', '쓸 만큼만 잘라 냉동해 두기', '냄새 강한 음식 옆에 두지 않기'],
+    discard: ['곰팡이가 보일 때', '시큼하거나 쩐내가 날 때', '색이 군데군데 진하게 변했을 때'],
+    sources: ['mfds']
+  },
+
+  // ===== 두부·밥·떡·빵 =====
+  {
+    id: 'tofu', name: '두부', cat: 'grain', popular: true,
+    summary: '개봉 전에는 표시된 날짜까지 냉장하고, 남은 두부는 물에 잠기게 담아 냉장한 뒤 빨리 드세요.',
+    storage: { room: '두지 않기', fridge: '포장 표시 기한까지', freezer: '가능 (식감이 쫄깃해져요)' },
+    opened: { room: '두지 않기', fridge: '물에 담가 냉장, 가능한 빨리', freezer: '가능' },
+    recommend: 'fridge',
+    tips: ['남은 두부는 밀폐 용기에 생수를 붓고 잠기게 담기', '물은 매일 갈아 주기', '냉동하면 식감이 쫄깃해져 찌개나 조림에 좋아요'],
+    discard: ['시큼한 냄새가 날 때', '표면이 미끈거리고 끈적일 때', '물이 뿌옇고 거품이 생겼을 때'],
+    sources: ['mfds', 'dates']
+  },
+  riceDish('cooked-rice', '밥', 'grain', {
+    popular: true,
+    summary: '남은 밥은 바로 한 공기씩 나눠 식혀서 냉동하는 게 가장 좋아요. 실온에 2시간 넘게 둔 밥은 다시 데워도 위험할 수 있어요.',
+    recommend: 'freezer'
+  }),
+  {
+    id: 'garaetteok', name: '가래떡', cat: 'grain',
+    summary: '떡은 냉장하면 금방 딱딱해져요. 먹을 만큼만 두고 나머지는 바로 냉동하세요.',
+    storage: { room: '당일 섭취 권장', fridge: '딱딱해져 권장하지 않음', freezer: '가능 (소분해서)' },
+    recommend: 'freezer',
+    tips: ['한 번 먹을 양씩 랩에 싸서 냉동하기', '해동은 실온에서 하거나 찌거나 데우기', '말랑할 때 바로 냉동해야 나중에도 맛있어요'],
+    discard: ['곰팡이가 보일 때 (부분만 떼어 먹지 마세요)', '시큼한 냄새가 날 때', '끈적이며 실처럼 늘어날 때'],
+    sources: ['mold']
+  },
+  {
+    id: 'bread', name: '식빵', cat: 'grain',
+    summary: '며칠 안에 먹을 건 실온에, 오래 둘 건 냉동하세요. 곰팡이가 보이면 통째로 버려야 해요.',
+    storage: { room: '포장 표시 기한까지', fridge: '빨리 딱딱해짐', freezer: '가능 (한 장씩)' },
+    recommend: 'room',
+    tips: ['봉지를 꼭 묶어 서늘한 곳에 두기', '바로 안 먹을 건 한 장씩 떼어 냉동하기', '냉동 식빵은 그대로 토스터에 구우면 돼요'],
+    discard: ['곰팡이가 한 곳이라도 보일 때 (곰팡이는 눈에 안 보이게 퍼져 있어요)', '시큼한 냄새가 날 때', '끈적임이 생겼을 때'],
+    sources: ['mold']
+  },
+  {
+    id: 'frozen-dumpling', name: '냉동만두', cat: 'grain',
+    summary: '항상 냉동 보관하고, 녹았다가 다시 얼리지 마세요.',
+    storage: { room: '두지 않기', fridge: '녹으면 바로 조리', freezer: '포장 표시 기한까지' },
+    recommend: 'freezer',
+    tips: ['장 본 뒤 가장 먼저 냉동실에 넣기', '개봉한 봉지는 집게로 꼭 집거나 지퍼백에 옮기기', '조리할 때는 녹이지 않고 바로 익히기'],
+    discard: ['녹았다가 다시 언 흔적이 있을 때 (덩어리로 뭉쳐 있음)', '익힌 뒤 이상한 냄새가 날 때', '냉동실 냄새가 심하게 뱄을 때'],
+    sources: ['mfds', 'leftovers']
+  },
+
+  // ===== 김치·반찬 =====
+  {
+    id: 'kimchi', name: '배추김치', cat: 'kimchi',
+    summary: '김치는 0℃ 전후의 낮은 온도에서 온도 변화 없이 보관할수록 맛이 오래가요. 김치냉장고가 있으면 가장 좋아요.',
+    storage: { room: '권장하지 않음 (빨리 시어짐)', fridge: '-1℃ 전후가 가장 좋음', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['국물에 잠기도록 꾹 눌러 공기를 빼기', '먹을 만큼 작은 통에 덜어 큰 통은 자주 열지 않기', '일반 냉장고라면 가장 안쪽이나 아래 칸에 두기'],
+    discard: ['하얀 골마지가 아닌 검거나 푸른 곰팡이가 생겼을 때', '심하게 물러지고 썩은 냄새가 날 때', '거품이 계속 생기고 비정상적인 냄새가 날 때'],
+    sources: ['kimchi', 'kimchi2', 'dates']
+  },
+  {
+    id: 'kkakdugi', name: '깍두기', cat: 'kimchi',
+    summary: '배추김치처럼 0℃ 전후에서 국물에 잠기게 보관하세요. 무가 물러지면 맛이 떨어져요.',
+    storage: { room: '권장하지 않음 (빨리 시어짐)', fridge: '-1℃ 전후가 가장 좋음', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['국물에 잠기도록 눌러 담기', '덜어 먹을 때 깨끗한 젓가락 쓰기', '통을 자주 열지 않도록 소분하기'],
+    discard: ['곰팡이가 생겼을 때', '무가 흐물흐물해지고 썩은 냄새가 날 때', '끈적이는 점액이 생겼을 때'],
+    sources: ['kimchi']
+  },
+  cooked('namul', '나물무침', 'kimchi', {
+    summary: '무친 나물은 수분이 많아 빨리 상해요. 냉장 3~4일 안에 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '무친 나물은 권장하지 않음' },
+    tips: ['한 번에 먹을 만큼만 무치기', '깨끗한 젓가락으로 덜어 먹기', '데친 나물을 냉동하려면 양념하기 전에 하기']
+  }),
+  cooked('anchovy-stirfry', '멸치볶음', 'kimchi', {
+    summary: '수분이 적은 볶음 반찬이지만 조리 음식이에요. 밀폐해서 냉장하고 빨리 드세요.',
+    tips: ['완전히 식힌 뒤 밀폐 용기에 담기', '덜어 먹을 때 깨끗한 젓가락 쓰기', '많이 만들었다면 소분해서 냉동하기']
+  }),
+  soup('soup-stew', '국·찌개', 'kimchi', { summary: '국과 찌개는 냉장 3~4일, 냉동 2~3개월이에요. 큰 냄비째 두지 말고 나눠서 식히세요.' }),
+
+  // ===== 장류·양념 =====
+  {
+    id: 'gochujang', name: '고추장', cat: 'jang', popular: true,
+    summary: '장류는 "품질유지기한"이 표시되는 식품이에요. 개봉 후에는 냉장 보관하고, 젖은 숟가락이 들어가지 않게 하세요.',
+    storage: { room: '서늘한 곳 (개봉 전)', fridge: '가능', freezer: '필요 없음' },
+    opened: { room: '권장하지 않음', fridge: '냉장 보관', freezer: '필요 없음' },
+    recommend: 'fridge',
+    tips: ['물기 없는 깨끗한 숟가락으로 덜어 쓰기', '쓴 뒤 뚜껑을 꼭 닫아 냉장고 안쪽에 두기', '통에 개봉 날짜 적어 두기'],
+    discard: ['검거나 푸른 곰팡이가 피었을 때', '평소와 다른 시큼하거나 쿰쿰한 냄새가 날 때', '통이 부풀었거나 거품이 생겼을 때'],
+    sources: ['dates', 'mfds']
+  },
+  {
+    id: 'doenjang', name: '된장', cat: 'jang',
+    summary: '된장도 품질유지기한 표시 식품이에요. 개봉 후에는 표면을 평평하게 눌러 냉장 보관하세요.',
+    storage: { room: '서늘한 곳 (개봉 전)', fridge: '가능', freezer: '필요 없음' },
+    opened: { room: '권장하지 않음', fridge: '냉장 보관', freezer: '필요 없음' },
+    recommend: 'fridge',
+    tips: ['표면을 평평하게 눌러 공기 닿는 면 줄이기', '마른 숟가락 쓰기', '뚜껑을 꼭 닫기'],
+    discard: ['검거나 푸른 곰팡이가 넓게 피었을 때', '썩은 냄새나 이상한 시큼한 냄새가 날 때', '통이 부풀었을 때'],
+    sources: ['dates', 'mfds']
+  },
+  {
+    id: 'soy-sauce', name: '간장', cat: 'jang',
+    summary: '개봉 전에는 서늘한 곳에, 개봉 후에는 냉장하면 맛과 색이 오래 유지돼요.',
+    storage: { room: '서늘한 곳 (개봉 전)', fridge: '가능', freezer: '필요 없음' },
+    opened: { room: '서늘하고 어두운 곳', fridge: '냉장 권장 (맛 유지)', freezer: '필요 없음' },
+    recommend: 'fridge',
+    tips: ['쓴 뒤 뚜껑을 바로 닫기', '햇빛과 가스레인지 열기를 피하기', '하얀 막이 생기지 않게 입구를 깨끗이 닦기'],
+    discard: ['하얀 막이나 곰팡이가 생겼을 때', '시큼하거나 이상한 냄새가 날 때', '거품이 계속 생길 때'],
+    sources: ['dates']
+  },
+  {
+    id: 'gochugaru', name: '고춧가루', cat: 'jang',
+    summary: '습기와 빛에 약해요. 밀봉해서 냉동하면 색과 맛이 가장 오래가요.',
+    storage: { room: '단기간만', fridge: '밀봉해서 가능', freezer: '가장 좋음 (밀봉)' },
+    recommend: 'freezer',
+    tips: ['지퍼백에 공기를 빼고 밀봉하기', '조금씩 덜어 쓰고 큰 봉지는 냉동실에 두기', '젖은 숟가락 쓰지 않기'],
+    discard: ['덩어리지고 곰팡이가 보일 때', '퀴퀴한 냄새가 날 때', '벌레가 생겼을 때'],
+    sources: ['mfds']
+  },
+  {
+    id: 'sesame-oil', name: '참기름', cat: 'jang',
+    summary: '빛과 열을 피해 서늘한 곳에 두세요. 공기에 닿으면 산패해 쩐내가 나요.',
+    storage: { room: '서늘하고 어두운 곳', fridge: '굳을 수 있음', freezer: '필요 없음' },
+    recommend: 'room',
+    tips: ['가스레인지 옆에 두지 않기', '쓴 뒤 뚜껑을 꼭 닫기', '큰 병은 작은 병에 덜어 쓰기'],
+    discard: ['쩐내(오래된 기름 냄새)가 날 때', '쓴맛이 날 때', '색이 탁해졌을 때'],
+    sources: ['mfds']
+  },
+
+  // ===== 소스 =====
+  {
+    id: 'ketchup', name: '케첩', cat: 'sauce',
+    summary: '개봉 후 냉장 보관하면 USDA 기준 약 6개월까지 쓸 수 있어요.',
+    storage: { room: '서늘한 곳 (개봉 전)', fridge: '가능', freezer: '필요 없음' },
+    opened: { room: '권장하지 않음', fridge: '약 6개월', freezer: '필요 없음' },
+    recommend: 'fridge',
+    tips: ['개봉 날짜를 적어 두기', '입구에 묻은 소스는 닦고 닫기', '거꾸로 세워 두면 쓰기 편해요'],
+    discard: ['신맛이 과하거나 이상한 냄새가 날 때', '용기가 부풀었을 때', '입구나 뚜껑에 곰팡이가 생겼을 때'],
+    sources: ['sauce']
+  },
+  {
+    id: 'mayonnaise', name: '마요네즈', cat: 'sauce',
+    summary: '달걀이 들어간 마요네즈는 개봉 후 냉장 2개월이 지나면 버리세요.',
+    storage: { room: '서늘한 곳 (개봉 전)', fridge: '가능', freezer: '권장하지 않음 (분리됨)' },
+    opened: { room: '두지 않기', fridge: '2개월', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['개봉 후 반드시 냉장하기', '쓸 만큼만 짜서 쓰기', '개봉 날짜 적어 두기'],
+    discard: ['개봉 후 냉장 2개월이 지났을 때', '기름이 분리되고 물이 생겼을 때', '색이 변하거나 시큼한 냄새가 날 때'],
+    sources: ['sauce']
+  },
+  {
+    id: 'oyster-sauce', name: '굴소스', cat: 'sauce',
+    summary: '개봉 후에는 반드시 냉장 보관하세요. 해산물이 들어가 상온에서 쉽게 변해요.',
+    storage: { room: '서늘한 곳 (개봉 전)', fridge: '가능', freezer: '필요 없음' },
+    opened: { room: '두지 않기', fridge: '냉장 보관, 표시 기한 확인', freezer: '필요 없음' },
+    recommend: 'fridge',
+    tips: ['깨끗한 숟가락으로 덜어 쓰기', '병 입구를 닦고 닫기', '개봉 날짜 적어 두기'],
+    discard: ['곰팡이가 보일 때', '시큼하거나 비린 냄새가 심할 때', '거품이 생겼을 때'],
+    sources: ['mfds']
+  },
+  {
+    id: 'ssamjang', name: '쌈장', cat: 'sauce',
+    summary: '개봉 후에는 냉장 보관하고, 고기 먹을 때 쓴 숟가락을 그대로 넣지 마세요.',
+    storage: { room: '서늘한 곳 (개봉 전)', fridge: '가능', freezer: '필요 없음' },
+    opened: { room: '두지 않기', fridge: '냉장 보관', freezer: '필요 없음' },
+    recommend: 'fridge',
+    tips: ['먹을 만큼 그릇에 덜어 쓰기', '쓴 그릇에 남은 쌈장은 통에 다시 넣지 않기', '뚜껑 꼭 닫기'],
+    discard: ['곰팡이가 피었을 때', '시큼하거나 이상한 냄새가 날 때', '통이 부풀었을 때'],
+    sources: ['mfds']
+  },
+  {
+    id: 'salad-dressing', name: '샐러드드레싱', cat: 'sauce',
+    summary: '개봉 후 냉장 보관하세요. 마요네즈·요거트가 들어간 드레싱은 더 빨리 상해요.',
+    storage: { room: '서늘한 곳 (개봉 전)', fridge: '가능', freezer: '권장하지 않음' },
+    opened: { room: '두지 않기', fridge: '냉장, 가능한 빨리', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['크림 드레싱은 개봉 후 최대한 빨리 쓰기', '쓰기 전에 흔들어 섞기', '개봉 날짜 적어 두기'],
+    discard: ['층이 분리되고 섞어도 돌아오지 않을 때', '시큼한 냄새나 곰팡이가 보일 때', '용기가 부풀었을 때'],
+    sources: ['sauce']
+  },
+
+  // ===== 남은 음식 =====
+  fried('leftover-chicken', '남은 치킨', 'leftover', { popular: true, summary: '배달 치킨은 2시간 안에 냉장하고 3~4일 안에 드세요. 냉동하면 1~3개월이에요.' }),
+  cooked('leftover-pizza', '남은 피자', 'leftover', {
+    summary: '피자는 냉장 3~4일, 냉동 1~2개월이에요. 상자째 두지 말고 랩에 싸세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '1~2개월' },
+    tips: ['상자에서 꺼내 한 조각씩 랩에 싸기', '프라이팬에 뚜껑 덮어 데우면 바삭해요', '냉동한 피자는 그대로 오븐에 데우기']
+  }),
+  cooked('leftover-jjajangmyeon', '남은 짜장면', 'leftover', {
+    summary: '면이 불어 맛은 떨어지지만, 2시간 안에 냉장하면 3~4일 안에 먹을 수 있어요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음 (면이 퍼짐)' },
+    tips: ['면과 소스를 따로 담을 수 있으면 나눠 보관하기', '데울 때 물을 조금 넣고 전자레인지에 돌리기', '면이 너무 불었다면 볶음밥 재료로 쓰기']
+  }),
+  cooked('leftover-jokbal', '남은 족발', 'leftover', {
+    summary: '족발은 2시간 안에 냉장하고 3~4일 안에 드세요. 오래 둘 거라면 냉동하세요.',
+    tips: ['랩으로 꼭 싸서 마르지 않게 하기', '데울 때는 찜기에 쪄야 촉촉해요', '함께 온 쌈 채소는 따로 보관하기']
+  }),
+  cooked('leftover-tteokbokki', '남은 떡볶이', 'leftover', {
+    summary: '떡볶이는 냉장하면 떡이 딱딱해지지만, 다시 끓이면 괜찮아요. 3~4일 안에 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능하지만 떡 식감이 변해요' },
+    tips: ['물을 조금 넣고 다시 끓여 떡을 말랑하게 하기', '어묵과 떡을 소스에 잠기게 담기', '먹을 만큼만 데우기']
+  }),
+
+  // ===== 한식 =====
+  cooked('bulgogi', '불고기', 'korean', { summary: '익힌 불고기는 냉장 3~4일이에요. 양념한 생고기는 익히기 전까지 냉장 1~2일 안에 조리하세요.' }),
+  cooked('jeyuk', '제육볶음', 'korean'),
+  cooked('galbijjim', '갈비찜', 'korean', { summary: '갈비찜은 냉장 3~4일이에요. 기름이 굳으면 걷어낸 뒤 데우면 더 깔끔해요.', tips: ['완전히 식힌 뒤 위에 굳은 기름 걷어내기', '국물과 함께 담아 마르지 않게 하기', '데울 때는 국물이 끓을 때까지 가열하기'] }),
+  cooked('samgyeopsal', '구운 삼겹살', 'korean', { summary: '구운 고기도 남은 음식이에요. 2시간 안에 냉장하고 3~4일 안에 드세요.' }),
+  cooked('japchae', '잡채', 'korean', {
+    summary: '잡채는 당면이 굳어도 데우면 돌아와요. 냉장 3~4일 안에 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능 (소분해서)' },
+    tips: ['한 번 먹을 양씩 나눠 담기', '프라이팬에 물을 조금 넣고 볶듯이 데우기', '명절에 많이 만들었다면 소분해 냉동하기']
+  }),
+  riceDish('gimbap', '김밥', 'korean', {
+    summary: '김밥은 실온에 오래 두면 가장 위험한 음식 중 하나예요. 바로 먹고, 남으면 바로 냉장하세요.',
+    storage: { room: '2시간 넘기지 않기', fridge: '1일 이내 권장', freezer: '권장하지 않음 (밥이 딱딱해짐)' },
+    tips: ['소풍 갈 때는 아이스팩과 함께 들고 가기', '남은 김밥은 랩으로 싸서 바로 냉장하기', '딱딱해진 김밥은 달걀물을 입혀 부쳐 먹기']
+  }),
+  riceDish('bibimbap', '비빔밥', 'korean', { summary: '비빈 밥은 실온에 두지 말고 바로 냉장하세요. 나물과 밥을 비비기 전이라면 따로 보관하는 게 좋아요.' }),
+  soup('kimchi-jjigae', '김치찌개', 'korean'),
+  soup('doenjang-jjigae', '된장찌개', 'korean'),
+  soup('miyeokguk', '미역국', 'korean'),
+  soup('samgyetang', '삼계탕', 'korean', { summary: '삼계탕은 닭과 국물을 함께 담아 냉장 3~4일, 냉동 2~3개월 보관할 수 있어요.' }),
+  soup('galbitang', '갈비탕', 'korean'),
+  soup('sundubu', '순두부찌개', 'korean'),
+  soup('budae-jjigae', '부대찌개', 'korean', { tips: ['라면 사리는 넣지 않은 상태로 보관하기', '작은 용기에 나눠 빨리 식히기', '데울 때는 팔팔 끓이기'] }),
+  soup('tteokguk', '떡국', 'korean', { summary: '떡국은 떡이 불어 맛이 떨어져요. 국물과 떡을 따로 보관하면 좋아요.', tips: ['국물과 떡을 따로 보관하기', '데울 때 국물을 먼저 끓이고 떡 넣기', '남은 생떡은 냉동하기'] }),
+  cooked('jeon', '전 (부침개)', 'korean', {
+    summary: '전은 냉장 3~4일, 오래 둘 거라면 한 장씩 냉동하세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능 (한 장씩)' },
+    tips: ['식힌 뒤 종이호일을 사이사이 끼워 담기', '프라이팬에 기름 없이 데우면 바삭해요', '명절 전은 소분해 냉동하기']
+  }),
+  cooked('gyeranmari', '계란말이', 'korean', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음 (식감 변화)' } }),
+  cooked('gamja-jorim', '감자조림', 'korean'),
+  cooked('jangjorim', '장조림', 'korean', { summary: '장조림도 조리된 고기 반찬이에요. 냉장 3~4일 안에 드세요.', tips: ['고기가 간장 국물에 잠기게 담기', '덜어 먹을 때 깨끗한 젓가락 쓰기', '많으면 소분해서 냉동하기'] }),
+  cooked('ojingeo-bokkeum', '오징어볶음', 'korean'),
+  soup('dakbokkeumtang', '닭볶음탕', 'korean'),
+  cooked('sundae', '순대', 'korean', {
+    summary: '순대는 냉장 3~4일, 오래 둘 거라면 냉동했다가 쪄서 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능' },
+    tips: ['랩으로 꼭 싸서 마르지 않게 하기', '찜기에 쪄서 데우면 촉촉해요', '간·허파 같은 내장은 따로 담기']
+  }),
+  riceDish('kimchi-bokkeumbap', '김치볶음밥', 'korean'),
+  cooked('naengmyeon', '냉면', 'korean', {
+    summary: '냉면은 면이 불고 퍼져서 보관용으로 좋지 않아요. 육수와 면은 따로 보관하세요.',
+    storage: { room: ROOM_2H, fridge: '육수만 3~4일', freezer: '육수는 가능' },
+    tips: ['면은 그때그때 삶기', '육수는 밀폐 용기에 냉장하기', '삶은 면이 남았다면 빨리 먹기']
+  }),
+  cooked('bossam', '보쌈', 'korean', { tips: ['고기와 김치(무말랭이)를 따로 담기', '찜기에 쪄서 데우기', '랩으로 싸서 마르지 않게 하기'] }),
+
+  // ===== 중식 =====
+  cooked('jjamppong', '짬뽕', 'chinese', {
+    summary: '짬뽕은 해산물이 들어가 빨리 상해요. 국물과 면을 나눠 냉장하고 3~4일 안에 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '국물만 가능' },
+    tips: ['면과 국물을 따로 담기', '국물은 팔팔 끓여 데우기', '해산물은 빨리 먹기']
+  }),
+  fried('tangsuyuk', '탕수육', 'chinese', { tips: ['소스와 튀김을 따로 보관하기', '에어프라이어로 데우면 바삭해요', '소스는 냄비에 끓여 데우기'] }),
+  riceDish('fried-rice', '볶음밥', 'chinese', { summary: '볶음밥은 "볶음밥 증후군"이라는 말이 생길 만큼 실온 보관이 위험해요. 남으면 바로 냉장 또는 냉동하세요.' }),
+  cooked('mapa-tofu', '마파두부', 'chinese'),
+  fried('kkanpunggi', '깐풍기', 'chinese'),
+  cooked('yangjangpi', '양장피', 'chinese', {
+    summary: '양장피는 생채소와 해산물이 섞여 오래 두면 안 돼요. 가능한 당일, 늦어도 냉장 3~4일 안에 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일 (가능한 빨리)', freezer: '권장하지 않음' },
+    tips: ['겨자 소스는 따로 담기', '채소가 숨이 죽기 전에 먹기', '해산물부터 먼저 먹기']
+  }),
+  cooked('gochu-japchae', '고추잡채', 'chinese', { tips: ['꽃빵은 따로 담아 마르지 않게 하기', '데울 때 프라이팬에 볶듯이 데우기', '꽃빵은 찜기에 쪄서 데우기'] }),
+  fried('gunmandu', '군만두', 'chinese'),
+  fried('yuringi', '유린기', 'chinese', { tips: ['소스와 채소, 튀김을 따로 담기', '에어프라이어로 데우기', '양상추는 빨리 먹기'] }),
+  soup('malatang', '마라탕', 'chinese', { summary: '마라탕은 국물 요리예요. 건더기와 국물을 함께 담아 냉장 3~4일 안에 드세요.', storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능 (당면·두부 식감 변화)' } }),
+  fried('kkwobarou', '꿔바로우', 'chinese'),
+  soup('palbochae', '팔보채', 'chinese', { summary: '해산물이 많은 요리라 가능한 빨리 드세요. 냉장 3~4일이 한계예요.' }),
+
+  // ===== 양식 =====
+  cooked('tomato-pasta', '토마토 파스타', 'western', {
+    summary: '삶은 파스타도 전분이 많은 음식이에요. 2시간 안에 냉장하고 3~4일 안에 드세요.',
+    tips: ['소스와 면을 함께 담으면 면이 덜 말라요', '프라이팬에 물을 조금 넣고 데우기', '실온에 두지 않기']
+  }),
+  cooked('cream-pasta', '크림 파스타', 'western', {
+    summary: '크림 소스는 우유·생크림이 들어가 빨리 상해요. 2시간 안에 냉장하고 빨리 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일 (가능한 빨리)', freezer: '권장하지 않음 (소스가 분리됨)' },
+    tips: ['데울 때 우유를 조금 넣으면 소스가 살아나요', '약한 불에서 천천히 데우기', '실온에 두지 않기']
+  }),
+  cooked('steak', '구운 스테이크', 'western'),
+  cooked('hamburger', '햄버거', 'western', { tips: ['빵, 패티, 채소를 분리해서 보관하기', '패티는 속까지 데우기', '채소와 소스가 들어간 채로 오래 두지 않기'] }),
+  cooked('sandwich', '샌드위치', 'western', {
+    summary: '달걀·햄·참치 샐러드가 든 샌드위치는 냉장 3~4일이 한계예요. 실온에 오래 두지 마세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음' },
+    tips: ['랩으로 꼭 싸서 냉장하기', '도시락으로 들고 갈 때는 아이스팩 넣기', '빵이 눅눅해지기 전에 먹기']
+  }),
+  {
+    id: 'green-salad', name: '샐러드', cat: 'western',
+    summary: '채소 샐러드는 드레싱을 뿌리지 않은 상태로 냉장하고 빨리 드세요. 달걀·닭고기 샐러드는 냉장 3~4일이에요.',
+    storage: { room: ROOM_2H, fridge: '드레싱 없이 냉장, 가능한 빨리', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['드레싱은 먹기 직전에 뿌리기', '물기를 빼고 키친타월을 깔아 담기', '달걀·닭고기·참치 샐러드는 3~4일 안에 먹기'],
+    discard: ['채소가 물러지고 미끈거릴 때', '시큼한 냄새가 날 때', '실온에 2시간 넘게 뒀을 때'],
+    sources: ['chart', 'mold']
+  },
+  cooked('risotto', '리조또', 'western', { summary: '리조또는 쌀 요리라 밥과 같이 조심해야 해요. 실온에 두지 말고 바로 식혀 냉장하세요.', sources: ['rice', 'leftovers', 'mfds'] }),
+  cooked('lasagna', '라자냐', 'western', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '2~3개월' }, tips: ['한 조각씩 잘라 담기', '오븐이나 전자레인지로 속까지 데우기', '냉동은 한 조각씩'] }),
+  soup('cream-soup', '크림수프', 'western', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음 (분리될 수 있음)' } }),
+  fried('french-fries', '감자튀김', 'western', { summary: '감자튀김은 냉장하면 눅눅해져요. 에어프라이어로 데우면 다시 바삭해져요.' }),
+  cooked('omelet', '오믈렛', 'western', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음' } }),
+  {
+    id: 'hotdog', name: '핫도그 (소시지)', cat: 'western',
+    summary: '핫도그용 소시지는 개봉 후 냉장 1주, 개봉 전 2주예요. 냉동하면 1~2개월이에요.',
+    storage: { room: '두지 않기', fridge: '개봉 전 2주', freezer: '1~2개월' },
+    opened: { room: '두지 않기', fridge: '1주', freezer: '1~2개월' },
+    recommend: 'fridge',
+    tips: ['개봉 후 지퍼백에 옮겨 담기', '먹을 때는 속까지 뜨겁게 익히기', '빵과 소시지는 따로 보관하기'],
+    discard: ['표면이 미끈거릴 때', '시큼한 냄새가 날 때', '색이 변했을 때'],
+    sources: ['chart']
+  },
+
+  // ===== 일식 =====
+  rawFish('sushi', '초밥', 'japanese', { summary: '초밥은 날생선과 밥이 함께 있어 가장 조심해야 하는 음식이에요. 사 온 날 바로 드세요.', storage: { room: '두지 않기', fridge: '당일 섭취 권장', freezer: '권장하지 않음' }, sources: ['chart', 'rice', 'mfds'] }),
+  rawFish('salmon-sashimi', '연어회', 'japanese', { summary: '연어처럼 기름진 생선은 손질 전 냉장 1~3일이지만, 회로 썬 것은 당일에 드세요.' }),
+  fried('tonkatsu', '돈가스', 'japanese', { summary: '익힌 돈가스는 냉장 3~4일이에요. 소스는 따로 보관하세요.' }),
+  cooked('udon', '우동', 'japanese', {
+    summary: '면이 불어 맛은 떨어져요. 국물과 면을 따로 보관하고 3~4일 안에 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '국물만 가능' },
+    tips: ['국물과 면을 따로 담기', '국물은 팔팔 끓여 데우기', '튀김 고명은 따로 담기']
+  }),
+  cooked('ramen', '라멘', 'japanese', {
+    summary: '라멘은 국물과 면을 따로 보관하세요. 차슈와 달걀도 3~4일 안에 드세요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '국물만 가능' },
+    tips: ['면과 국물을 나눠 담기', '국물을 끓인 뒤 면을 새로 삶기', '반숙 달걀은 빨리 먹기']
+  }),
+  riceDish('gyudon', '규동', 'japanese'),
+  riceDish('oyakodon', '오야코동', 'japanese', { summary: '닭고기와 반숙 달걀이 들어간 덮밥이라 더 조심해야 해요. 남으면 바로 냉장하고 다음 날까지 드세요.' }),
+  fried('karaage', '가라아게', 'japanese'),
+  cooked('okonomiyaki', '오코노미야키', 'japanese', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능 (한 장씩)' } }),
+  cooked('takoyaki', '타코야키', 'japanese', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능' }, tips: ['소스와 가쓰오부시는 먹기 직전에 뿌리기', '전자레인지보다 팬이나 에어프라이어로 데우기', '속까지 뜨겁게 데우기'] }),
+  soup('miso-soup', '미소시루', 'japanese', { summary: '된장국처럼 냉장 3~4일이에요. 두부와 미역이 들어가 오래 두지 않는 게 좋아요.' }),
+  riceDish('curry-rice', '카레라이스', 'japanese', {
+    summary: '카레는 냉장 3~4일, 냉동 2~3개월이지만 밥은 따로 보관하세요. 큰 냄비째 식히지 마세요.',
+    storage: { room: '2시간 넘기지 않기', fridge: '카레 3~4일, 밥 1일', freezer: '카레 2~3개월 (감자는 빼고)' },
+    tips: ['카레와 밥을 따로 담기', '냄비째 두지 말고 작은 용기에 나눠 빨리 식히기', '냉동할 때는 감자를 빼면 식감이 덜 변해요'],
+    sources: ['chart', 'rice', 'leftovers']
+  }),
+
+  // ===== 술 =====
+  {
+    id: 'soju', name: '소주', cat: 'alcohol',
+    summary: '도수가 높아 상하지는 않지만, 개봉 후에는 향과 맛이 빠지니 뚜껑을 닫아 냉장하세요.',
+    storage: { room: '서늘하고 어두운 곳', fridge: '가능', freezer: '필요 없음' },
+    opened: { room: '뚜껑 닫아 서늘한 곳', fridge: '뚜껑 닫아 냉장 권장', freezer: '필요 없음' },
+    recommend: 'room',
+    tips: ['햇빛을 피해 보관하기', '개봉 후에는 뚜껑을 꼭 닫기', '남은 소주는 요리용(잡내 제거)으로 쓰기'],
+    discard: ['이물질이 떠 있을 때', '평소와 다른 냄새가 날 때', '병이 깨지거나 뚜껑이 손상됐을 때'],
+    sources: ['dates']
+  },
+  {
+    id: 'beer', name: '맥주', cat: 'alcohol',
+    summary: '맥주는 품질유지기한이 표시되기도 해요. 빛과 열을 피해 보관하고, 개봉 후에는 탄산이 빠지니 바로 드세요.',
+    storage: { room: '서늘하고 어두운 곳', fridge: '마시기 전 차게', freezer: '권장하지 않음 (터질 수 있음)' },
+    opened: { room: '권장하지 않음', fridge: '당일 마시기 권장', freezer: '권장하지 않음' },
+    recommend: 'room',
+    tips: ['캔과 병은 세워서 보관하기', '햇빛이 드는 곳에 두지 않기', '냉동실에 넣고 잊으면 터질 수 있어요'],
+    discard: ['캔이 부풀거나 새는 흔적이 있을 때', '시큼하거나 이상한 냄새가 날 때', '병이 깨졌을 때'],
+    sources: ['dates', 'makgeolli']
+  },
+  {
+    id: 'saeng-makgeolli', name: '생막걸리', cat: 'alcohol',
+    summary: '생막걸리는 효모가 살아 있어 반드시 냉장해야 해요. 보관 기간은 제품마다 달라 표시된 소비기한을 확인하세요.',
+    storage: { room: '두지 않기', fridge: '표시된 소비기한까지', freezer: '권장하지 않음' },
+    opened: { room: '두지 않기', fridge: '가능한 빨리', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['뚜껑에 숨구멍이 있으니 반드시 세워서 보관하기', '흔들지 말고 병을 돌려 섞기', '식품유형에 "탁주"면 생막걸리, "살균탁주"면 살균막걸리예요'],
+    discard: ['시큼함이 지나치게 강해졌을 때', '곰팡이나 이물질이 보일 때', '소비기한이 지났을 때'],
+    sources: ['makgeolli', 'dates']
+  },
+  {
+    id: 'salgyun-makgeolli', name: '살균막걸리', cat: 'alcohol',
+    summary: '열처리로 균을 없앤 막걸리라 개봉 전에는 오래 보관할 수 있어요. 개봉 후에는 냉장하고 빨리 드세요.',
+    storage: { room: '서늘한 곳 (개봉 전)', fridge: '가능', freezer: '권장하지 않음' },
+    opened: { room: '권장하지 않음', fridge: '냉장, 가능한 빨리', freezer: '권장하지 않음' },
+    recommend: 'room',
+    tips: ['개봉 전에는 직사광선을 피하기', '개봉 후에는 뚜껑 닫아 냉장하기', '흔들어 섞을 때 뚜껑을 꼭 닫기'],
+    discard: ['시큼하거나 이상한 냄새가 날 때', '곰팡이나 이물질이 보일 때', '표시된 기한이 지났을 때'],
+    sources: ['makgeolli', 'dates']
+  },
+  {
+    id: 'red-wine', name: '레드와인', cat: 'alcohol',
+    summary: '개봉 후에는 마개를 막아 냉장하고 3~5일 안에 드세요. 차게 두었다가 마시기 전에 꺼내 두면 돼요.',
+    storage: { room: '서늘하고 어두운 곳에 눕혀서 (코르크)', fridge: '장기 보관용 아님', freezer: '권장하지 않음' },
+    opened: { room: '서늘한 곳', fridge: '마개 막아 3~5일', freezer: '권장하지 않음' },
+    recommend: 'room',
+    tips: ['코르크 마개 와인은 눕혀서 보관하기', '개봉 후에는 원래 마개나 와인 마개로 막기', '마시기 30분 전쯤 냉장고에서 꺼내기'],
+    discard: ['식초 같은 냄새가 날 때', '색이 갈색으로 변하고 향이 사라졌을 때', '코르크가 밀려 나와 있을 때'],
+    sources: ['wine']
+  },
+  {
+    id: 'white-wine', name: '화이트와인', cat: 'alcohol',
+    summary: '개봉 후에는 마개를 막아 냉장하고 2~3일 안에 드세요.',
+    storage: { room: '서늘하고 어두운 곳', fridge: '마시기 전 차게', freezer: '권장하지 않음' },
+    opened: { room: '권장하지 않음', fridge: '마개 막아 2~3일', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['원래 마개나 스크루캡을 꼭 닫기', '병을 세워서 냉장하기', '개봉 날짜를 적어 두기'],
+    discard: ['식초 같은 냄새가 날 때', '색이 진한 노란색이나 갈색으로 변했을 때', '향과 맛이 밋밋해졌을 때'],
+    sources: ['wine']
+  },
+  {
+    id: 'sparkling-wine', name: '스파클링와인', cat: 'alcohol',
+    summary: '탄산이 빨리 빠져요. 스파클링 전용 마개로 막아 냉장하고 2~3일 안에 드세요.',
+    storage: { room: '서늘하고 어두운 곳', fridge: '마시기 전 차게', freezer: '권장하지 않음 (터질 수 있음)' },
+    opened: { room: '권장하지 않음', fridge: '전용 마개로 2~3일', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['일반 마개 대신 스파클링 전용 마개 쓰기', '병을 세워서 냉장하기', '가능한 빨리 마시기'],
+    discard: ['식초 같은 냄새가 날 때', '탄산이 완전히 빠지고 맛이 변했을 때'],
+    sources: ['wine']
+  },
+  {
+    id: 'whisky', name: '위스키', cat: 'alcohol',
+    summary: '도수가 높아 개봉 후에도 오래 보관할 수 있어요. 세워서, 빛을 피해 두세요.',
+    storage: { room: '세워서 서늘하고 어두운 곳', fridge: '필요 없음', freezer: '필요 없음' },
+    opened: { room: '세워서, 마개 꼭 닫기', fridge: '필요 없음', freezer: '필요 없음' },
+    recommend: 'room',
+    tips: ['코르크가 알코올에 상하지 않게 세워서 보관하기', '병에 조금 남았다면 작은 병으로 옮기면 향이 덜 날아가요', '직사광선과 열을 피하기'],
+    discard: ['이물질이 떠 있을 때', '코르크가 부서져 술에 섞였을 때'],
+    sources: ['dates']
+  },
+  {
+    id: 'sake', name: '사케 (청주)', cat: 'alcohol',
+    summary: '빛과 열에 약해요. 개봉 후에는 냉장하고 빨리 드세요. 생(生) 사케는 개봉 전에도 냉장해야 해요.',
+    storage: { room: '서늘하고 어두운 곳', fridge: '생사케는 필수', freezer: '권장하지 않음' },
+    opened: { room: '권장하지 않음', fridge: '냉장, 가능한 빨리', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['병을 세워서 보관하기', '라벨의 보관 방법(요냉장) 확인하기', '개봉 후에는 뚜껑을 꼭 닫아 냉장하기'],
+    discard: ['시큼하거나 이상한 냄새가 날 때', '색이 노랗게 짙어지고 맛이 변했을 때'],
+    sources: ['dates']
+  },
+  {
+    id: 'yakju', name: '약주 (전통주)', cat: 'alcohol',
+    summary: '약주는 소비기한이 표시되는 술이에요. 표시된 보관 방법을 따르고 개봉 후에는 냉장하세요.',
+    storage: { room: '표시된 보관 방법 따르기', fridge: '가능', freezer: '권장하지 않음' },
+    opened: { room: '권장하지 않음', fridge: '냉장, 가능한 빨리', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['라벨의 소비기한과 보관 방법 확인하기', '세워서 보관하기', '개봉 후에는 뚜껑 꼭 닫기'],
+    discard: ['소비기한이 지났을 때', '시큼하거나 이상한 냄새가 날 때', '곰팡이나 이물질이 보일 때'],
+    sources: ['dates']
+  },
+  {
+    id: 'fruit-liqueur', name: '과실주 (매실주 등)', cat: 'alcohol',
+    summary: '직접 담근 과실주는 빛을 피해 서늘한 곳에 두세요. 과일은 일정 기간 뒤 건져내는 게 좋아요.',
+    storage: { room: '서늘하고 어두운 곳', fridge: '필요 없음', freezer: '필요 없음' },
+    recommend: 'room',
+    tips: ['유리병에 담아 햇빛을 피하기', '담근 날짜를 병에 적어 두기', '과일이 술 위로 떠올라 공기에 닿지 않게 하기'],
+    discard: ['표면에 곰팡이가 생겼을 때', '시큼한 식초 냄새가 날 때', '탁해지고 이상한 냄새가 날 때'],
+    sources: ['mold']
+  },
+  {
+    id: 'baijiu', name: '고량주', cat: 'alcohol',
+    summary: '도수가 매우 높은 증류주라 개봉 후에도 오래가요. 뚜껑을 꼭 닫아 서늘한 곳에 두세요.',
+    storage: { room: '세워서 서늘한 곳', fridge: '필요 없음', freezer: '필요 없음' },
+    opened: { room: '뚜껑 꼭 닫기', fridge: '필요 없음', freezer: '필요 없음' },
+    recommend: 'room',
+    tips: ['향이 날아가지 않게 뚜껑을 꼭 닫기', '불 근처에 두지 않기 (도수가 높아 불이 붙을 수 있어요)', '직사광선 피하기'],
+    discard: ['이물질이 떠 있을 때', '뚜껑이 손상돼 술이 많이 날아갔을 때'],
+    sources: ['dates']
+  }
 ];
