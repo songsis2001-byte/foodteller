@@ -287,3 +287,50 @@ a:hover { color: var(--accent); }
 .recipe-sources { padding-left: 20px; margin: 0; font-size: 13px; line-height: 1.7; }
 .recipe-sources a { color: var(--text-sub); }
 .footer-links { margin: 6px 0 10px; font-size: 13px; } .footer-links a { color: inherit; }
+
+/* ---------- 컴퓨터 화면 (1024px 이상): 최대 1200px로 넓게 ---------- */
+@media (min-width: 1024px) {
+  .wrap { max-width: 1200px; }
+  .header { padding: 14px 40px; }
+  .logo-text { font-size: 21px; }
+  .header-search { max-width: 560px; height: 44px; font-size: 15px; }
+
+  /* 홈 */
+  .hero { padding: 56px 40px 44px; }
+  .hero h1 { font-size: 46px; }
+  .hero p { font-size: 17px; }
+  .search-box, .popular { max-width: 760px; }
+  .search-field { height: 60px; }
+  .search-field input { font-size: 18px; }
+  .section { padding: 40px 40px 8px; }
+  .section h2 { font-size: 23px; }
+  .cat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .info-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .info-card strong { font-size: 17px; }
+  .info-card span { font-size: 14px; }
+
+  /* 음식 상세 */
+  .detail-top { padding: 32px 40px 28px; }
+  .detail-top h1 { font-size: 40px; }
+  .detail-top p { font-size: 17px; }
+  .storage-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .steps li { font-size: 16px; }
+  .photo-grid { gap: 14px; }
+  .photo img { aspect-ratio: 4 / 3; }
+  .photo figcaption { font-size: 12px; }
+  .ingredients { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ingredients li { font-size: 15px; }
+  .recipe-steps p { font-size: 16px; }
+  .related { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dispose-list { font-size: 15px; }
+  .sources { padding: 32px 40px 8px; }
+
+  /* 기본 정보 글: 폭은 넓히되 글 줄 길이는 읽기 좋게 */
+  .article { padding: 40px 40px 8px; }
+  .article h1 { font-size: 40px; }
+  .article .lead, .article p, .article li { font-size: 17px; }
+  .article > p, .article > ul, .article > ol, .article > .box, .article > h2, .article > h3 { max-width: 860px; }
+
+  .footer { padding: 36px 40px 40px; }
+  .footer p { font-size: 13px; }
+}
