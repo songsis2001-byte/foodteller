@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /food.html
 
-Sitemap: https://foodteller.pages.dev/sitemap.xml
+Sitemap: https://foodeteller.com/sitemap.xml
