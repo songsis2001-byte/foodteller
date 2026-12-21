@@ -21,6 +21,8 @@ const SOURCES = {
   rice: { name: '식품안전정보원 바실루스 세레우스 안내 (YTN 보도)', url: 'https://www.ytn.co.kr/_ln/0103_202611080630111281' },
   makgeolli: { name: '막걸리 보관 기간 보도 (시사저널·비즈한국)', url: 'https://www.sidae.com/article/2018101111208020031' },
   wine: { name: 'Decanter 개봉한 와인 보관 기간', url: 'https://www.decanter.com/?p=296127' },
+  waste: { name: '기후에너지환경부·한국폐기물협회 음식물쓰레기 배출요령 (금천구청)', url: 'https://www.geumcheon.go.kr/portal/contents.do?key=818' },
+  waste2: { name: '서울시 분리배출 기준 안내', url: 'https://news.seoul.go.kr/env/archives/564022' },
   sauce: { name: '경향신문 소스 보관 기사 (USDA 기준 인용)', url: 'https://lady.khan.co.kr/cooking/article/202306131751001' }
 };
 

@@ -244,3 +244,41 @@ a:hover { color: var(--accent); }
 .article .refs li { font-size: 13px; line-height: 1.7; color: var(--text-mute); }
 .article .refs a { text-decoration: underline; }
 .article-nav { display: flex; flex-direction: column; gap: 10px; margin: 28px 0 8px; }
+
+/* ---------- 사진 ---------- */
+.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.photo { margin: 0; min-width: 0; }
+.photo img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; display: block; background: var(--accent-soft); }
+.photo figcaption { font-size: 11px; color: var(--text-mute); margin-top: 4px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.photo-note { margin-top: 8px; }
+
+/* ---------- 버리는 법 ---------- */
+.dispose { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; background: #fff; }
+.dispose h3 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.dispose .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dispose .dot.food { background: #4C9A5E; }
+.dispose .dot.general { background: #8A8F8C; }
+.dispose .dot.recycle { background: #2A6FB0; }
+.dispose-list { margin: 0; padding-left: 18px; color: var(--text-sub); font-size: 14px; line-height: 1.6; }
+.dispose-list li + li { margin-top: 4px; }
+
+/* ---------- 레시피 ---------- */
+.recipe-meta { display: flex; gap: 8px; margin-bottom: 12px; }
+.recipe-meta span { font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; font-weight: 500; }
+.recipe h3 { font-size: 16px; margin: 18px 0 8px; }
+.ingredients { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.ingredients li { font-size: 14px; color: var(--text-sub); padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; line-height: 1.4; }
+.recipe-steps { list-style: none; padding: 0; margin: 0; }
+.recipe-steps li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.recipe-steps li:last-child { border-bottom: 0; }
+.recipe-steps .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.recipe-steps p { margin: 4px 0 0; font-size: 15px; line-height: 1.6; color: var(--text); }
+.heat { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+.heat.high { background: #FDE8E4; color: #B33A22; }
+.heat.mid { background: #FFF1DE; color: #9A5A0F; }
+.heat.low { background: #FFF8D9; color: #7A6410; }
+.heat.oven { background: #F3E9FB; color: #6B3E95; }
+.heat.prep { background: var(--accent-soft); color: var(--accent); }
+.recipe-tip { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #FFF7EC; color: #7A4A12; font-size: 14px; line-height: 1.6; }
+.recipe-tip strong { margin-right: 4px; }
+@media (max-width: 380px) { .ingredients { grid-template-columns: 1fr; } }

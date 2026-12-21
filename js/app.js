@@ -165,7 +165,10 @@ function initDetail() {
       '<h1>' + esc(food.name) + ' 보관법</h1>' +
       '<p>' + esc(food.summary) + '</p>' +
       (cat.korean ? '<div class="badges"><span class="badge korean">한국 식품</span></div>' : '') +
-    '</section>';
+    '</section>' +
+    '<section class="section photos-section" id="photos" hidden><h2>' + esc(food.name) + ' 사진</h2>' +
+      '<div class="photo-grid" id="photo-grid"></div>' +
+      '<p class="note photo-note">사진은 위키미디어 공용의 자유 이용 사진을 자동으로 불러와요. 음식과 다른 사진이 나올 수도 있어요.</p></section>';
 
   // 보관 기간 (개봉 후 정보가 있는 식품만 버튼이 생겨요)
   html += '<section class="section"><h2>보관 기간 한눈에</h2>';
@@ -190,6 +193,34 @@ function initDetail() {
     '<ul>' + food.discard.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
     '<p class="note"><a href="guide-spoilage.html">상했는지 확인하는 법 자세히 보기 ›</a></p></section>';
 
+  // 배달·조리 음식 버리는 법
+  let extraSources = [];
+  if (typeof DISPOSAL_CATS !== 'undefined' && DISPOSAL_CATS.indexOf(food.cat) !== -1) {
+    const d = disposalTips(food);
+    const list = function (items) { return '<ul class="dispose-list">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; };
+    html += '<section class="section"><h2>배달 음식 버리는 법</h2>' +
+      '<div class="dispose"><h3><span class="dot food"></span>음식물 쓰레기</h3>' + list(d.food) + '</div>' +
+      '<div class="dispose"><h3><span class="dot general"></span>일반 쓰레기 (종량제 봉투)</h3>' + list(d.general) + '</div>' +
+      '<div class="dispose"><h3><span class="dot recycle"></span>용기·포장재</h3>' + list(d.containers) + '</div>' +
+      '<p class="note">음식물 쓰레기 기준은 시·군·구 조례로 정해져 조금씩 달라요. 헷갈리면 구청이나 "내 손안의 분리배출" 앱에서 확인하세요.</p></section>';
+    extraSources = ['waste', 'waste2'];
+  }
+
+  // 집밥 레시피
+  const recipe = (typeof RECIPES !== 'undefined') ? RECIPES[food.name] : null;
+  if (recipe) {
+    html += '<section class="section recipe"><h2>집밥 레시피</h2>' +
+      '<div class="recipe-meta"><span>' + esc(recipe.serving) + '</span><span>' + esc(recipe.time) + '</span></div>' +
+      '<h3>재료</h3><ul class="ingredients">' + recipe.ingredients.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '<h3>만드는 법</h3><ol class="recipe-steps">' + recipe.steps.map(function (st, i) {
+        const heatClass = /센불/.test(st.heat) ? 'high' : /중불/.test(st.heat) ? 'mid' : /약불/.test(st.heat) ? 'low' : /오븐/.test(st.heat) ? 'oven' : 'prep';
+        return '<li><span class="num">' + (i + 1) + '</span><div><span class="heat ' + heatClass + '">' + esc(st.heat) + '</span><p>' + esc(st.text) + '</p></div></li>';
+      }).join('') + '</ol>' +
+      (recipe.tip ? '<div class="recipe-tip"><strong>팁</strong> ' + esc(recipe.tip) + '</div>' : '') +
+      '<p class="note">여러 요리 사이트와 가정식 조리법을 참고해 푸드텔러가 쉽게 다시 정리했어요. 불 세기와 시간은 화구에 따라 조금씩 달라요. ' +
+      '<a href="https://www.10000recipe.com/recipe/list.html?q=' + encodeURIComponent(food.name.replace(/\s*\(.*?\)/g, '')) + '" target="_blank" rel="noopener">다른 레시피 더 보기 (만개의레시피) ›</a></p></section>';
+  }
+
   // 같은 분류의 다른 식품
   const related = FOODS.filter(function (f) { return f.cat === food.cat && f.id !== food.id; }).slice(0, 6);
   if (related.length) {
@@ -200,7 +231,7 @@ function initDetail() {
 
   // 출처와 안내
   html += '<section class="sources"><h2>참고 자료</h2><ul class="source-list">' +
-    food.sources.map(function (key) {
+    food.sources.concat(extraSources).map(function (key) {
       const s = SOURCES[key];
       return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name) + '</a></li>';
     }).join('') + '</ul>' +
@@ -217,6 +248,37 @@ function initDetail() {
     });
   });
   renderStorage(food, food.opened || food.storage);
+  loadPhotos(food);
+}
+
+// 위키미디어 공용에서 사진 3장을 불러와요 (출처·라이선스 표시)
+function loadPhotos(food) {
+  if (typeof photoTerm !== 'function') return;
+  const term = photoTerm(food.name);
+  if (!term) return;
+  const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
+    '&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' + encodeURIComponent(term + ' filetype:bitmap') +
+    '&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=480';
+  fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+    const picks = pages.filter(function (p) {
+      const info = p.imageinfo && p.imageinfo[0];
+      return info && /jpeg|png|webp/.test(info.mime || '') && info.thumburl;
+    }).slice(0, 3);
+    if (!picks.length) return;
+    const strip = function (h) { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim(); };
+    document.getElementById('photo-grid').innerHTML = picks.map(function (p) {
+      const info = p.imageinfo[0];
+      const meta = info.extmetadata || {};
+      const artist = strip(meta.Artist && meta.Artist.value) || '작성자 미상';
+      const license = strip(meta.LicenseShortName && meta.LicenseShortName.value) || '라이선스 확인';
+      return '<figure class="photo"><a href="' + esc(info.descriptionurl) + '" target="_blank" rel="noopener">' +
+        '<img src="' + esc(info.thumburl) + '" alt="' + esc(food.name) + ' 사진" loading="lazy"></a>' +
+        '<figcaption>' + esc(artist.slice(0, 40)) + ' · ' + esc(license) + '</figcaption></figure>';
+    }).join('');
+    document.getElementById('photos').hidden = false;
+  }).catch(function () { /* 사진을 못 불러오면 사진 칸을 숨긴 채로 둬요 */ });
 }
 
 // 실온/냉장/냉동 카드를 그려요
