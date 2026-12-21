@@ -39,6 +39,10 @@ const CATEGORIES = [
   { id: 'chinese', name: '중식', korean: false },
   { id: 'western', name: '양식', korean: false },
   { id: 'japanese', name: '일식', korean: false },
+  { id: 'southeast', name: '동남아 요리', korean: false },
+  { id: 'indian', name: '인도·중동 요리', korean: false },
+  { id: 'latin', name: '중남미 요리', korean: false },
+  { id: 'dessert', name: '디저트·빵', korean: false },
   { id: 'alcohol', name: '술', korean: false }
 ];
 
@@ -55,7 +59,7 @@ const DISCARD_COOKED = [
 function cooked(id, name, cat, extra) {
   return Object.assign({
     id: id, name: name, cat: cat,
-    summary: '조리 후 2시간 안에 식혀서 냉장 보관하고, 3~4일 안에 드세요.',
+    summary: name + '처럼 조리한 음식은 2시간 안에 식혀서 냉장 보관하고, 3~4일 안에 드세요.',
     storage: { room: ROOM_2H, fridge: '3~4일', freezer: '2~6개월' },
     recommend: 'fridge',
     tips: [
@@ -71,6 +75,7 @@ function cooked(id, name, cat, extra) {
 // 국물 요리: 수프·스튜 기준 냉장 3~4일, 냉동 2~3개월
 function soup(id, name, cat, extra) {
   return cooked(id, name, cat, Object.assign({
+    summary: name + '처럼 국물이 있는 음식은 냉장 3~4일, 냉동 2~3개월이에요. 큰 냄비째 두지 말고 나눠서 식히세요.',
     storage: { room: ROOM_2H, fridge: '3~4일', freezer: '2~3개월' },
     tips: [
       '큰 냄비째 두지 말고 작은 용기에 나눠 빨리 식히기',
@@ -83,7 +88,7 @@ function soup(id, name, cat, extra) {
 // 밥이 들어간 요리: 바실루스 세레우스 때문에 더 조심해야 해요
 function riceDish(id, name, cat, extra) {
   return cooked(id, name, cat, Object.assign({
-    summary: '밥 요리는 실온에 두지 말고 바로 식혀 냉장 또는 냉동하세요. 다시 데워도 없어지지 않는 독소가 생길 수 있어요.',
+    summary: name + '처럼 밥이 들어간 요리는 실온에 두지 말고 바로 식혀 냉장 또는 냉동하세요. 다시 데워도 없어지지 않는 독소가 생길 수 있어요.',
     storage: { room: '2시간 넘기지 않기', fridge: '1일 이내 권장', freezer: '가능 (한 끼씩 소분)' },
     tips: [
       '먹고 남으면 바로 한 끼 분량씩 나눠 빨리 식히기',
@@ -102,6 +107,7 @@ function riceDish(id, name, cat, extra) {
 // 튀김·치킨류: 냉동은 치킨너겟·패티 기준 1~3개월
 function fried(id, name, cat, extra) {
   return cooked(id, name, cat, Object.assign({
+    summary: name + '처럼 튀기거나 구운 음식은 2시간 안에 냉장하고 3~4일 안에 드세요. 냉동하면 1~3개월이에요.',
     storage: { room: ROOM_2H, fridge: '3~4일', freezer: '1~3개월' },
     tips: [
       '종이 상자째 두지 말고 밀폐 용기나 지퍼백에 옮겨 담기',
@@ -115,7 +121,7 @@ function fried(id, name, cat, extra) {
 function rawFish(id, name, cat, extra) {
   return Object.assign({
     id: id, name: name, cat: cat,
-    summary: '날생선은 사 온 날 바로 먹는 것이 가장 안전해요. 실온에 두지 마세요.',
+    summary: name + '처럼 날로 먹는 음식은 사 온 날 바로 먹는 것이 가장 안전해요. 실온에 두지 마세요.',
     storage: { room: '두지 않기', fridge: '당일 섭취 권장', freezer: '가능하지만 식감이 변해요' },
     recommend: 'fridge',
     tips: [
@@ -130,6 +136,64 @@ function rawFish(id, name, cat, extra) {
     ],
     sources: ['chart', 'mfds']
   }, extra || {});
+}
+
+
+// 면 요리: 면이 불어 국물과 따로 보관하는 게 좋아요
+function noodle(id, name, cat, extra) {
+  return cooked(id, name, cat, Object.assign({
+    summary: name + '처럼 면이 들어간 음식은 2시간 안에 냉장하고 3~4일 안에 드세요. 국물과 면을 따로 담으면 덜 불어요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '면은 권장하지 않음 (국물·소스는 가능)' },
+    tips: [
+      '국물이나 소스와 면을 따로 담기',
+      '면은 다시 삶거나 끓는 물에 살짝 데쳐 먹기',
+      '국물은 팔팔 끓을 때까지 데우기'
+    ]
+  }, extra || {}));
+}
+
+// 생크림·커스터드 디저트: 커스터드·시폰 파이 기준 냉장 3~4일, 냉동 불가
+function creamDessert(id, name, cat, extra) {
+  return Object.assign({
+    id: id, name: name, cat: cat,
+    summary: name + '처럼 생크림이나 커스터드가 들어간 디저트는 반드시 냉장하고 3~4일 안에 드세요.',
+    storage: { room: '두지 않기', fridge: '3~4일', freezer: '권장하지 않음' },
+    recommend: 'fridge',
+    tips: ['사 오면 바로 냉장고에 넣기', '상자째보다 밀폐 용기에 옮겨 냄새 배지 않게 하기', '먹을 만큼만 잘라 꺼내기'],
+    discard: ['크림이 시큼하거나 물이 생겼을 때', '곰팡이가 보일 때', '실온에 2시간 넘게 뒀을 때'],
+    sources: ['chart', 'leftovers']
+  }, extra || {});
+}
+
+// 구운 과자·빵류: 곰팡이 관리가 핵심이에요
+function baked(id, name, cat, extra) {
+  return Object.assign({
+    id: id, name: name, cat: cat,
+    summary: name + '처럼 구운 빵·과자는 밀봉해서 실온에 두고, 오래 둘 거라면 냉동하세요. 곰팡이가 보이면 통째로 버려야 해요.',
+    storage: { room: '밀봉해서 서늘한 곳', fridge: '빨리 딱딱해짐', freezer: '가능 (하나씩 싸서)' },
+    recommend: 'room',
+    tips: ['공기가 들어가지 않게 밀봉하기', '며칠 안에 못 먹을 건 하나씩 랩에 싸서 냉동하기', '냉동한 건 실온에서 녹이거나 오븐·토스터에 데우기'],
+    discard: ['곰팡이가 한 곳이라도 보일 때 (부분만 떼어 먹지 마세요)', '눅눅하고 쉰 냄새가 날 때', '기름 쩐내가 날 때'],
+    sources: ['mold']
+  }, extra || {});
+}
+
+// 과일·채소 파이류: 파이 기준 냉장 3~4일, 냉동 1~2개월
+function pie(id, name, cat, extra) {
+  return Object.assign({
+    id: id, name: name, cat: cat,
+    summary: name + '처럼 구운 파이는 냉장 3~4일, 냉동 1~2개월 보관할 수 있어요.',
+    storage: { room: ROOM_2H, fridge: '3~4일', freezer: '1~2개월' },
+    recommend: 'fridge',
+    tips: ['완전히 식힌 뒤 랩으로 싸서 냉장하기', '한 조각씩 나눠 냉동하기', '오븐에 데우면 바삭함이 살아나요'],
+    discard: ['곰팡이가 보일 때', '필링이 시큼하거나 물이 생겼을 때', '냉장 4일이 지났을 때'],
+    sources: ['chart']
+  }, extra || {});
+}
+
+// 손쉽게 여러 개 넣는 도우미: [id, 이름, 추가 설정]
+function many(maker, cat, list) {
+  return list.map(function (x) { return maker(x[0], x[1], cat, x[2]); });
 }
 
 // ------------------------------------------------------------
@@ -827,3 +891,303 @@ const FOODS = [
     sources: ['dates']
   }
 ];
+
+// ============================================================
+// 추가 식품 (세계 요리 데이터베이스와 한국 음식 목록을 참고해 자주 먹는 음식 위주로 골랐어요)
+// 보관 기간은 위의 틀(cooked, soup, riceDish 등)에 정리된 공식 기준을 따라요.
+// ============================================================
+
+// ----- 식재료: 미국 정부 냉장·냉동 보관표에 기준이 있는 것 -----
+FOODS.push(
+  {
+    id: 'bacon', name: '베이컨', cat: 'meat',
+    summary: '베이컨은 냉장 1주, 냉동 1개월이에요. 개봉 후에는 밀봉해서 빨리 드세요.',
+    storage: { room: '두지 않기', fridge: '1주', freezer: '1개월' },
+    recommend: 'fridge',
+    tips: ['개봉 후 지퍼백에 옮겨 공기 빼기', '한 번 먹을 양씩 종이호일 사이에 끼워 냉동하기', '익힐 때는 바삭할 때까지 충분히 익히기'],
+    discard: ['미끈거리고 끈적일 때', '시큼한 냄새가 날 때', '곰팡이가 보일 때 (가공육은 통째로 버리기)'],
+    sources: ['chart', 'mold']
+  },
+  {
+    id: 'raw-sausage', name: '생소시지', cat: 'meat',
+    summary: '익히지 않은 생소시지는 냉장 1~2일, 냉동 1~2개월이에요. 익힌 소시지(1주)보다 훨씬 빨리 상해요.',
+    storage: { room: '두지 않기', fridge: '1~2일', freezer: '1~2개월' },
+    recommend: 'fridge',
+    tips: ['포장에 "익혀 드세요"가 있는지 확인하기', '바로 안 먹으면 사 온 날 냉동하기', '속까지 완전히 익히기'],
+    discard: ['시큼한 냄새가 날 때', '표면이 끈적일 때', '냉장 2일이 지났을 때'],
+    sources: ['chart']
+  },
+  {
+    id: 'cod', name: '대구 (흰살 생선)', cat: 'seafood',
+    summary: '대구·광어 같은 흰살 생선은 냉동 6~8개월까지 맛이 유지돼요. 냉장은 가능한 빨리 조리하세요.',
+    storage: { room: '두지 않기', fridge: '가능한 빨리', freezer: '6~8개월' },
+    recommend: 'freezer',
+    tips: ['물기를 닦고 한 토막씩 랩에 싸기', '냉장고 가장 아래 칸에 두기', '해동은 냉장실에서 하기'],
+    discard: ['비린내가 심하고 암모니아 냄새가 날 때', '살이 물러지고 끈적일 때', '색이 누렇게 변했을 때'],
+    sources: ['chart']
+  },
+  {
+    id: 'salmon', name: '생연어 (손질 전)', cat: 'seafood',
+    summary: '연어 같은 기름진 생선은 냉장 1~3일, 냉동 2~3개월이에요.',
+    storage: { room: '두지 않기', fridge: '1~3일', freezer: '2~3개월' },
+    recommend: 'fridge',
+    tips: ['물기를 닦고 랩으로 꼭 싸기', '회로 먹을 거라면 구입 당일 먹기', '오래 둘 건 한 토막씩 냉동하기'],
+    discard: ['비린내가 심할 때', '살이 흐물흐물하고 색이 탁할 때', '표면이 끈적일 때'],
+    sources: ['chart']
+  },
+  {
+    id: 'crab', name: '꽃게·게', cat: 'seafood',
+    summary: '생게는 냉장 2~4일, 냉동 2~4개월이에요. 살아 있는 게는 가능한 빨리 손질하세요.',
+    storage: { room: '두지 않기', fridge: '2~4일', freezer: '2~4개월' },
+    recommend: 'fridge',
+    tips: ['손질 후 바로 익히거나 냉동하기', '냉동할 때는 하나씩 랩에 싸기', '해동한 게는 다시 얼리지 않기'],
+    discard: ['암모니아 냄새가 날 때', '살이 물러져 껍데기 안이 비었을 때', '끈적임이 있을 때'],
+    sources: ['chart']
+  },
+  {
+    id: 'lobster', name: '랍스터', cat: 'seafood',
+    summary: '생랍스터는 냉장 2~4일, 냉동 2~4개월이에요.',
+    storage: { room: '두지 않기', fridge: '2~4일', freezer: '2~4개월' },
+    recommend: 'fridge',
+    tips: ['가능한 빨리 익히기', '익힌 뒤 남은 살은 밀폐해서 냉장하기', '냉동할 때는 공기를 빼고 싸기'],
+    discard: ['암모니아 냄새가 날 때', '살이 흐물흐물할 때'],
+    sources: ['chart']
+  },
+  {
+    id: 'clam', name: '조개 (바지락 등)', cat: 'seafood',
+    summary: '깐 조개는 냉장 3~10일, 냉동 3~4개월이에요. 껍데기째인 조개는 해감 후 빨리 드세요.',
+    storage: { room: '두지 않기', fridge: '깐 조개 3~10일', freezer: '3~4개월' },
+    recommend: 'fridge',
+    tips: ['껍데기째 조개는 소금물에 해감한 뒤 빨리 요리하기', '익혀도 입을 벌리지 않는 조개는 먹지 않기', '깐 조개는 밀폐 용기에 냉장하기'],
+    discard: ['껍데기가 깨졌거나 벌어진 채 닫히지 않을 때', '역한 냄새가 날 때', '익혀도 입을 벌리지 않을 때'],
+    sources: ['chart']
+  },
+  {
+    id: 'scallop', name: '가리비', cat: 'seafood',
+    summary: '깐 가리비는 냉장 3~10일, 냉동 3~4개월이에요.',
+    storage: { room: '두지 않기', fridge: '3~10일', freezer: '3~4개월' },
+    recommend: 'fridge',
+    tips: ['물기를 빼고 밀폐 용기에 담기', '날로 먹을 건 구입 당일 먹기', '해동은 냉장실에서 하기'],
+    discard: ['시큼하거나 역한 냄새가 날 때', '살이 흐물거리고 물이 탁할 때'],
+    sources: ['chart']
+  }
+);
+
+// ----- 채소·과일: 곰팡이 기준은 USDA, 보관 장소는 일반적인 보관 요령이에요 -----
+function veg(id, name, cat, place) {
+  return {
+    id: id, name: name, cat: cat,
+    summary: place.summary,
+    storage: { room: place.room, fridge: place.fridge, freezer: place.freezer },
+    recommend: place.rec,
+    tips: place.tips,
+    discard: place.firm
+      ? ['곰팡이 주변을 2.5cm 이상 잘라 내도 속까지 번졌을 때', '물러지고 즙이 나올 때', '썩은 냄새가 날 때']
+      : ['곰팡이가 보일 때 (무른 채소·과일은 통째로 버리기)', '물러지고 미끈거릴 때', '시큼하거나 썩은 냄새가 날 때'],
+    sources: ['mold', 'mfds']
+  };
+}
+FOODS.push(
+  veg('cabbage', '양배추', 'vegetable', { firm: true, rec: 'fridge', room: '권장하지 않음', fridge: '랩에 싸서 채소칸', freezer: '데쳐서 가능',
+    summary: '자르지 않은 양배추는 겉잎으로 감싸 냉장하고, 자른 단면은 랩으로 꼭 싸세요.',
+    tips: ['칼로 자르기보다 겉잎부터 한 장씩 떼어 쓰기', '심지를 도려내고 젖은 키친타월을 채워 두기', '자른 양배추는 랩으로 단면을 싸서 빨리 쓰기'] }),
+  veg('carrot', '당근', 'vegetable', { firm: true, rec: 'fridge', room: '서늘한 곳에서 짧게', fridge: '물기 없이 채소칸', freezer: '썰어서 데친 뒤 가능',
+    summary: '당근은 물기를 없애고 키친타월이나 신문지로 싸서 냉장고 채소칸에 두세요.',
+    tips: ['흙 당근은 씻지 않고 신문지에 싸기', '잎이 달렸다면 잘라 내기', '물기가 닿으면 빨리 물러져요'] }),
+  veg('cucumber', '오이', 'vegetable', { firm: false, rec: 'fridge', room: '서늘한 곳에서 짧게', fridge: '랩이나 키친타월에 싸서', freezer: '권장하지 않음',
+    summary: '오이는 찬 기운에 약해요. 물기를 닦고 하나씩 싸서 냉장고 채소칸에 세워 두세요.',
+    tips: ['하나씩 키친타월이나 랩으로 싸기', '냉기 나오는 곳에서 떨어뜨려 두기', '가능하면 꼭지가 위로 가게 세워 두기'] }),
+  veg('tomato', '토마토', 'vegetable', { firm: false, rec: 'room', room: '덜 익은 것은 실온', fridge: '잘 익은 것은 냉장', freezer: '요리용으로 가능',
+    summary: '덜 익은 토마토는 실온에서 익히고, 잘 익은 토마토는 냉장해서 빨리 드세요.',
+    tips: ['꼭지가 아래로 가게 두기', '익은 토마토는 냉장고에 넣고 빨리 먹기', '많으면 데쳐 껍질을 벗겨 냉동하기'] }),
+  veg('broccoli', '브로콜리', 'vegetable', { firm: true, rec: 'fridge', room: '권장하지 않음', fridge: '비닐에 넣어 채소칸', freezer: '데쳐서 가능',
+    summary: '브로콜리는 빨리 노랗게 변해요. 냉장하고, 오래 둘 거라면 살짝 데쳐 냉동하세요.',
+    tips: ['씻지 않고 비닐에 넣어 냉장하기', '바로 못 먹으면 송이를 나눠 데친 뒤 냉동하기', '노랗게 변하면 맛이 떨어져요'] }),
+  veg('spinach', '시금치', 'vegetable', { firm: false, rec: 'fridge', room: '권장하지 않음', fridge: '씻지 않고 채소칸', freezer: '데쳐서 가능',
+    summary: '시금치 같은 잎채소는 씻지 않고 키친타월로 감싸 냉장하고 빨리 드세요.',
+    tips: ['뿌리 쪽이 아래로 가게 세워 두기', '먹기 직전에 씻기', '데쳐서 물기를 짜고 소분해 냉동하기'] }),
+  veg('perilla-leaf', '깻잎', 'vegetable', { firm: false, rec: 'fridge', room: '권장하지 않음', fridge: '키친타월에 싸서 채소칸', freezer: '권장하지 않음',
+    summary: '깻잎은 물기에 약해요. 씻지 않은 채로 키친타월에 싸서 밀폐해 냉장하세요.',
+    tips: ['꼭지를 물에 적신 키친타월로 감싸기', '밀폐 용기에 세워 담기', '먹기 직전에 씻기'] }),
+  veg('mushroom', '버섯', 'vegetable', { firm: false, rec: 'fridge', room: '권장하지 않음', fridge: '종이봉투나 키친타월에 싸서', freezer: '가능 (썰어서)',
+    summary: '버섯은 물이 닿으면 빨리 물러져요. 씻지 말고 종이에 싸서 냉장하세요.',
+    tips: ['비닐보다 종이봉투나 키친타월이 좋아요', '요리 직전에 닦거나 살짝 헹구기', '많으면 썰어서 냉동해 국이나 볶음에 쓰기'] }),
+  veg('sweet-potato', '고구마', 'vegetable', { firm: true, rec: 'room', room: '서늘하고 어두운 곳', fridge: '권장하지 않음', freezer: '익혀서 가능',
+    summary: '고구마는 찬 곳에 약해요. 신문지에 싸서 서늘하고 바람이 통하는 곳에 두세요.',
+    tips: ['하나씩 신문지에 싸기', '씻지 않고 흙째 보관하기', '찐 고구마는 식혀서 냉동하기'] }),
+  veg('radish', '무', 'vegetable', { firm: true, rec: 'fridge', room: '서늘한 곳에서 짧게', fridge: '신문지에 싸서 채소칸', freezer: '썰어서 가능',
+    summary: '무는 잎을 잘라 내고 신문지나 랩에 싸서 냉장하세요.',
+    tips: ['무청은 잘라서 따로 보관하기', '자른 무는 단면을 랩으로 싸기', '국거리용으로 썰어 냉동해도 좋아요'] }),
+  veg('zucchini', '애호박', 'vegetable', { firm: true, rec: 'fridge', room: '권장하지 않음', fridge: '랩에 싸서 채소칸', freezer: '썰어서 가능',
+    summary: '애호박은 하나씩 랩에 싸서 냉장하고, 자른 것은 단면을 감싸 빨리 쓰세요.',
+    tips: ['꼭지 쪽이 위로 가게 두기', '자른 애호박은 랩으로 단면 감싸기', '찌개용으로 썰어 냉동하기'] }),
+  veg('paprika', '파프리카', 'vegetable', { firm: true, rec: 'fridge', room: '권장하지 않음', fridge: '물기 없이 채소칸', freezer: '썰어서 가능',
+    summary: '파프리카는 물기를 닦아 냉장하세요. 단단한 채소라 작은 곰팡이는 넉넉히 잘라 낼 수 있어요.',
+    tips: ['하나씩 키친타월에 싸기', '자른 것은 씨를 빼고 밀폐하기', '볶음용으로 썰어 냉동하기'] }),
+  veg('grape', '포도', 'fruit', { firm: false, rec: 'fridge', room: '권장하지 않음', fridge: '씻지 않고 냉장', freezer: '알알이 떼어 가능',
+    summary: '포도는 씻지 말고 냉장하고, 먹기 직전에 씻으세요. 무른 알은 바로 골라내세요.',
+    tips: ['송이째 키친타월로 감싸 밀폐하기', '먹을 만큼만 씻기', '알알이 떼어 냉동하면 간식이 돼요'] }),
+  veg('peach', '복숭아', 'fruit', { firm: false, rec: 'room', room: '덜 익은 것은 실온', fridge: '익은 것은 짧게 냉장', freezer: '썰어서 가능',
+    summary: '복숭아는 무르기 쉬워요. 덜 익은 것은 실온에서 익히고, 익은 것은 냉장해 빨리 드세요.',
+    tips: ['서로 닿지 않게 하나씩 싸기', '꼭지 쪽이 아래로 가게 두기', '먹기 30분 전에 꺼내 두면 단맛이 살아나요'] }),
+  veg('whole-watermelon', '수박 (통째)', 'fruit', { firm: true, rec: 'room', room: '서늘한 그늘', fridge: '자른 뒤에는 냉장', freezer: '갈아 먹을 용도',
+    summary: '자르지 않은 수박은 서늘한 그늘에 두고, 자른 뒤에는 바로 냉장하세요.',
+    tips: ['자르기 전에 겉을 깨끗이 씻기 (칼이 겉면의 균을 속으로 옮길 수 있어요)', '자른 뒤에는 밀폐 용기에 냉장하기', '직사광선을 피하기'] }),
+  veg('pear', '배', 'fruit', { firm: true, rec: 'fridge', room: '서늘한 곳', fridge: '하나씩 싸서 냉장', freezer: '권장하지 않음',
+    summary: '배는 하나씩 신문지나 랩에 싸서 냉장하면 오래가요.',
+    tips: ['하나씩 싸서 수분이 날아가지 않게 하기', '사과와 떨어뜨려 두기', '깎은 배는 바로 먹기'] }),
+  veg('persimmon', '감', 'fruit', { firm: false, rec: 'room', room: '단단한 단감은 서늘한 곳', fridge: '익은 감은 냉장', freezer: '홍시는 가능',
+    summary: '단단한 단감은 서늘한 곳에, 말랑하게 익은 홍시는 냉장하거나 냉동하세요.',
+    tips: ['홍시는 하나씩 냉동하면 아이스 홍시가 돼요', '꼭지가 아래로 가게 두기', '무른 감은 다른 감과 떨어뜨리기'] }),
+  veg('kiwi', '키위', 'fruit', { firm: false, rec: 'room', room: '덜 익은 것은 실온', fridge: '익은 것은 냉장', freezer: '썰어서 가능',
+    summary: '딱딱한 키위는 실온에서 익히고, 말랑해지면 냉장해서 드세요.',
+    tips: ['빨리 익히려면 사과와 함께 봉지에 넣기', '익은 키위는 냉장고에 넣기', '너무 무른 키위는 바로 먹기'] }),
+  veg('blueberry', '블루베리', 'fruit', { firm: false, rec: 'fridge', room: '권장하지 않음', fridge: '씻지 않고 냉장', freezer: '가능',
+    summary: '블루베리는 씻지 않고 냉장하다가 먹기 직전에 씻으세요. 냉동하면 오래 먹을 수 있어요.',
+    tips: ['곰팡이 핀 알은 바로 골라내기', '물기를 완전히 말린 뒤 냉동하기', '냉동 블루베리는 스무디에 좋아요'] }),
+  veg('lemon', '레몬', 'fruit', { firm: true, rec: 'fridge', room: '서늘한 곳에서 짧게', fridge: '밀봉해서 냉장', freezer: '즙이나 슬라이스로 가능',
+    summary: '레몬은 밀봉해서 냉장하면 오래가요. 자른 레몬은 단면을 랩으로 싸세요.',
+    tips: ['지퍼백에 넣어 수분이 날아가지 않게 하기', '즙을 짜서 얼음틀에 얼리기', '자른 레몬은 빨리 쓰기'] }),
+  veg('avocado', '아보카도', 'fruit', { firm: false, rec: 'room', room: '덜 익은 것은 실온', fridge: '익은 것은 냉장', freezer: '으깨서 가능',
+    summary: '딱딱한 아보카도는 실온에서 익히고, 익으면 냉장하세요. 자른 아보카도는 금방 갈색으로 변해요.',
+    tips: ['자른 아보카도는 씨를 남기고 레몬즙을 발라 랩으로 싸기', '익은 아보카도는 냉장해 며칠 안에 먹기', '으깨서 레몬즙을 섞어 냉동하기'] }),
+  veg('mango', '망고', 'fruit', { firm: false, rec: 'room', room: '덜 익은 것은 실온', fridge: '익은 것은 냉장', freezer: '썰어서 가능',
+    summary: '망고는 실온에서 말랑해질 때까지 익힌 뒤 냉장하세요.',
+    tips: ['향이 진해지고 말랑하면 다 익은 거예요', '자른 망고는 밀폐해서 냉장하기', '깍둑썰기해 냉동하기'] }),
+  veg('pineapple', '파인애플', 'fruit', { firm: false, rec: 'fridge', room: '통째로 짧게', fridge: '자른 것은 밀폐 냉장', freezer: '썰어서 가능',
+    summary: '통 파인애플은 실온에 잠시 두고, 자른 파인애플은 밀폐해서 냉장하세요.',
+    tips: ['자른 뒤에는 밀폐 용기에 담기', '잎 쪽을 아래로 두면 단맛이 고르게 퍼진다는 요령도 있어요', '썰어서 냉동하면 오래가요'] })
+);
+
+// ----- 한식 추가 -----
+FOODS.push.apply(FOODS, many(cooked, 'korean', [
+  ['la-galbi', 'LA갈비 (구운 것)'], ['dakgalbi', '닭갈비'], ['suyuk', '수육'], ['agujjim', '아귀찜'], ['haemuljjim', '해물찜'],
+  ['jjimdak', '찜닭'], ['tteokgalbi', '떡갈비'], ['donggeurangttaeng', '동그랑땡'], ['gopchang', '곱창볶음'], ['osam-bulgogi', '오삼불고기'],
+  ['nakji-bokkeum', '낙지볶음'], ['jukkumi', '쭈꾸미볶음'], ['godeungeo-jorim', '고등어조림'], ['galchi-jorim', '갈치조림'], ['kodari-jorim', '코다리조림'],
+  ['dubu-jorim', '두부조림'], ['eomuk-bokkeum', '어묵볶음'], ['jinmichae', '진미채볶음'], ['sigeumchi-namul', '시금치나물', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '무친 나물은 권장하지 않음' } }],
+  ['kongnamul-muchim', '콩나물무침', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음' } }],
+  ['pajeon', '파전', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능 (한 장씩)' } }],
+  ['kimchijeon', '김치전', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능 (한 장씩)' } }],
+  ['ramyeon-bokki', '라볶이'], ['yakbap', '약밥', { storage: { room: '당일 섭취 권장', fridge: '딱딱해짐', freezer: '가능 (소분해서)' }, recommend: 'freezer' }]
+]));
+FOODS.push.apply(FOODS, many(soup, 'korean', [
+  ['gamjatang', '감자탕'], ['ppyeo-haejangguk', '뼈해장국'], ['sundaeguk', '순대국'], ['seolleongtang', '설렁탕'], ['gomtang', '곰탕'],
+  ['yukgaejang', '육개장'], ['haejangguk', '해장국'], ['chueotang', '추어탕'], ['dongtae-jjigae', '동태찌개'], ['cheonggukjang', '청국장'],
+  ['kongnamul-gukbap', '콩나물국밥'], ['sikhye', '식혜', { summary: '식혜는 냉장 보관하고 빨리 드세요. 시큼해지면 발효가 진행된 거예요.', storage: { room: '두지 않기', fridge: '3~4일', freezer: '가능' } }],
+  ['sujeonggwa', '수정과', { summary: '수정과는 냉장 보관하고, 오래 둘 거라면 소분해 냉동하세요.', storage: { room: '두지 않기', fridge: '3~4일', freezer: '가능' } }]
+]));
+FOODS.push.apply(FOODS, many(noodle, 'korean', [
+  ['kalguksu', '칼국수'], ['sujebi', '수제비'], ['janchi-guksu', '잔치국수'], ['bibim-guksu', '비빔국수'], ['jjolmyeon', '쫄면'], ['kongguksu', '콩국수']
+]));
+FOODS.push.apply(FOODS, many(fried, 'korean', [
+  ['gimmari', '김말이'], ['bunsik-twigim', '분식 튀김'], ['dakgangjeong', '닭강정'], ['hotteok', '호떡'], ['bungeoppang', '붕어빵']
+]));
+FOODS.push.apply(FOODS, many(riceDish, 'korean', [
+  ['hoedeopbap', '회덮밥', { storage: { room: '두지 않기', fridge: '당일 섭취 권장', freezer: '권장하지 않음' }, summary: '회덮밥은 날생선과 밥이 함께 있어 바로 먹어야 해요. 남기지 않을 만큼만 준비하세요.' }],
+  ['jeyuk-deopbap', '제육덮밥'], ['omurice', '오므라이스']
+]));
+FOODS.push.apply(FOODS, many(rawFish, 'korean', [
+  ['yukhoe', '육회', { summary: '육회는 익히지 않은 소고기라 가장 조심해야 해요. 실온에 두지 말고 그 자리에서 드세요.', storage: { room: '두지 않기', fridge: '당일 섭취 권장', freezer: '권장하지 않음' }, tips: ['먹기 직전까지 냉장하기', '남은 육회는 익혀 먹기', '배와 노른자는 따로 두기'] }],
+  ['mulhoe', '물회'], ['sannakji', '산낙지']
+]));
+
+// ----- 중식 추가 -----
+FOODS.push.apply(FOODS, many(cooked, 'chinese', [
+  ['nanjawanseu', '난자완스'], ['yusanseul', '유산슬'], ['dongpayuk', '동파육'], ['masang-gwo', '마라샹궈'], ['tomato-egg', '토마토달걀볶음'],
+  ['jisanseon', '지삼선'], ['yangkkochi', '양꼬치'], ['dimsum', '딤섬 (샤오룽바오)', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능' }, tips: ['찜기에 다시 쪄서 데우기', '서로 붙지 않게 떨어뜨려 담기', '냉동할 때는 하나씩 얼린 뒤 모아 담기'] }]
+]));
+FOODS.push.apply(FOODS, many(fried, 'chinese', [
+  ['kkansyo-saeu', '깐쇼새우'], ['cream-saeu', '크림새우'], ['lajogi', '라조기'], ['chunkwon', '춘권']
+]));
+FOODS.push.apply(FOODS, many(riceDish, 'chinese', [['jjajang-bap', '짜장밥'], ['japchae-bap', '잡채밥']]));
+FOODS.push.apply(FOODS, many(noodle, 'chinese', [['ulmyeon', '울면'], ['ganjjajang', '간짜장']]));
+FOODS.push.apply(FOODS, many(soup, 'chinese', [['huoguo', '훠궈', { summary: '훠궈 국물은 냉장 3~4일이에요. 날고기와 해산물 재료는 익히기 전까지 따로 냉장하세요.' }]]));
+
+// ----- 양식 추가 -----
+FOODS.push.apply(FOODS, many(noodle, 'western', [
+  ['carbonara', '까르보나라', { storage: { room: ROOM_2H, fridge: '3~4일 (가능한 빨리)', freezer: '권장하지 않음' } }],
+  ['aglio-olio', '알리오 올리오'], ['bolognese', '볼로네제 파스타'], ['mac-and-cheese', '맥앤치즈']
+]));
+FOODS.push.apply(FOODS, many(cooked, 'western', [
+  ['gnocchi', '뇨키'], ['gambas', '감바스'], ['ratatouille', '라따뚜이'], ['meatball', '미트볼'], ['bbq-ribs', '바비큐 립'],
+  ['pulled-pork', '풀드포크'], ['hamburg-steak', '함박스테이크'], ['gratin', '그라탕'], ['french-toast', '프렌치토스트'], ['pancake', '팬케이크', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능 (한 장씩)' } }],
+  ['waffle', '와플', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능 (한 장씩)' } }], ['eggs-benedict', '에그 베네딕트', { storage: { room: ROOM_2H, fridge: '가능한 빨리', freezer: '권장하지 않음' } }],
+  ['quiche', '키쉬', { summary: '키쉬는 구운 뒤 냉장 3~5일, 냉동 2~3개월이에요.', storage: { room: ROOM_2H, fridge: '3~5일', freezer: '2~3개월' } }],
+  ['caesar-salad', '시저 샐러드 (닭가슴살)', { storage: { room: ROOM_2H, fridge: '드레싱 없이 3~4일', freezer: '권장하지 않음' } }],
+  ['potato-salad', '감자 샐러드', { summary: '마요네즈로 버무린 감자 샐러드는 냉장 3~4일이에요. 냉동은 잘 되지 않아요.', storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음' } }],
+  ['coleslaw', '코울슬로', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음' } }]
+]));
+FOODS.push.apply(FOODS, many(soup, 'western', [
+  ['beef-stew', '비프 스튜'], ['boeuf-bourguignon', '뵈프 부르기뇽'], ['clam-chowder', '클램 차우더', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음 (크림이 분리될 수 있음)' } }],
+  ['minestrone', '미네스트로네'], ['goulash', '굴라시'], ['chicken-pot-pie', '치킨 팟파이', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '2~3개월' } }]
+]));
+FOODS.push.apply(FOODS, many(fried, 'western', [['schnitzel', '슈니첼'], ['fish-and-chips', '피시 앤 칩스'], ['fried-chicken-tenders', '치킨 텐더']]));
+FOODS.push.apply(FOODS, many(riceDish, 'western', [['paella', '파에야']]));
+
+// ----- 일식 추가 -----
+FOODS.push.apply(FOODS, many(riceDish, 'japanese', [
+  ['katsudon', '가츠동'], ['tendon', '텐동'], ['onigiri', '오니기리 (주먹밥)'], ['inari', '유부초밥'], ['unadon', '장어덮밥']
+]));
+FOODS.push.apply(FOODS, many(noodle, 'japanese', [['soba', '소바'], ['yakisoba', '야키소바']]));
+FOODS.push.apply(FOODS, many(cooked, 'japanese', [
+  ['yakitori', '야키토리'], ['teriyaki-chicken', '데리야키 치킨'], ['chawanmushi', '차완무시', { storage: { room: ROOM_2H, fridge: '3~4일', freezer: '권장하지 않음' } }]
+]));
+FOODS.push.apply(FOODS, many(soup, 'japanese', [['sukiyaki', '스키야키'], ['shabushabu', '샤브샤브'], ['oden', '오뎅탕']]));
+FOODS.push.apply(FOODS, many(fried, 'japanese', [['korokke', '고로케'], ['ebi-fry', '에비후라이'], ['chicken-nanban', '치킨 난반'], ['tempura', '튀김 (덴푸라)']]));
+
+// ----- 동남아 요리 -----
+FOODS.push.apply(FOODS, many(noodle, 'southeast', [
+  ['pad-thai', '팟타이'], ['pho', '쌀국수 (퍼)'], ['bun-cha', '분짜'], ['mi-goreng', '미고렝'], ['laksa', '락사'], ['bun-bo-hue', '분보후에']
+]));
+FOODS.push.apply(FOODS, many(soup, 'southeast', [['tom-yum', '똠얌꿍'], ['green-curry', '그린 커리'], ['massaman', '마사만 커리']]));
+FOODS.push.apply(FOODS, many(riceDish, 'southeast', [
+  ['khao-pad', '카오팟 (태국 볶음밥)'], ['pad-kaprao', '팟카파오 덮밥'], ['nasi-goreng', '나시고렝'], ['khao-man-gai', '카오만가이']
+]));
+FOODS.push.apply(FOODS, many(cooked, 'southeast', [
+  ['banh-mi', '반미'], ['satay', '사테'], ['banh-xeo', '반쎄오'],
+  ['goi-cuon', '월남쌈', { summary: '월남쌈은 생채소와 라이스페이퍼가 들어가 오래 두기 어려워요. 냉장하고 가능한 빨리 드세요.', storage: { room: ROOM_2H, fridge: '가능한 빨리', freezer: '권장하지 않음' } }],
+  ['som-tam', '쏨땀 (파파야 샐러드)', { storage: { room: ROOM_2H, fridge: '가능한 빨리', freezer: '권장하지 않음' } }]
+]));
+
+// ----- 인도·중동 요리 -----
+FOODS.push.apply(FOODS, many(soup, 'indian', [
+  ['butter-chicken', '버터 치킨'], ['tikka-masala', '치킨 티카 마살라'], ['dal', '달 (렌틸 커리)'], ['palak-paneer', '팔락 파니르'], ['tagine', '타진']
+]));
+FOODS.push.apply(FOODS, many(riceDish, 'indian', [['biryani', '비리야니']]));
+FOODS.push.apply(FOODS, many(cooked, 'indian', [
+  ['tandoori-chicken', '탄두리 치킨'], ['doner-kebab', '케밥 (도네르)'], ['shawarma', '샤와르마'], ['couscous', '쿠스쿠스'],
+  ['hummus', '후무스', { summary: '후무스는 냉장 보관하고, 덜어 먹을 때 깨끗한 숟가락을 쓰세요.', storage: { room: ROOM_2H, fridge: '3~4일', freezer: '가능' } }]
+]));
+FOODS.push.apply(FOODS, many(fried, 'indian', [['samosa', '사모사'], ['falafel', '팔라펠']]));
+FOODS.push.apply(FOODS, many(baked, 'indian', [['naan', '난 (인도 빵)']]));
+
+// ----- 중남미 요리 -----
+FOODS.push.apply(FOODS, many(cooked, 'latin', [
+  ['taco', '타코'], ['burrito', '부리토'], ['quesadilla', '퀘사디아'], ['enchilada', '엔칠라다'], ['nachos', '나초 (토핑 올린 것)'],
+  ['churrasco', '슈하스코'], ['arepa', '아레파'],
+  ['guacamole', '과카몰레', { summary: '과카몰레는 공기에 닿으면 금방 갈색으로 변해요. 표면에 랩을 밀착해 냉장하고 빨리 드세요.', storage: { room: ROOM_2H, fridge: '가능한 빨리', freezer: '가능' } }]
+]));
+FOODS.push.apply(FOODS, many(soup, 'latin', [['chili-con-carne', '칠리 콘 카르네'], ['feijoada', '페이조아다']]));
+FOODS.push.apply(FOODS, many(fried, 'latin', [['empanada', '엠파나다']]));
+FOODS.push.apply(FOODS, many(rawFish, 'latin', [['ceviche', '세비체', { summary: '세비체는 라임즙에 절였지만 익힌 음식이 아니에요. 만든 날 바로 드세요.' }]]));
+
+// ----- 디저트·빵 -----
+FOODS.push.apply(FOODS, many(creamDessert, 'dessert', [
+  ['cream-cake', '생크림 케이크'], ['cheesecake', '치즈케이크'], ['tiramisu', '티라미수'], ['cream-puff', '슈크림'],
+  ['egg-tart', '에그타르트'], ['pudding', '푸딩'], ['macaron', '마카롱', { storage: { room: '짧게만', fridge: '밀폐해서 냉장', freezer: '가능 (밀폐해서)' }, summary: '마카롱은 크림이 들어가 냉장 보관하고, 먹기 20~30분 전에 꺼내 두면 맛있어요.' }]
+]));
+FOODS.push.apply(FOODS, many(baked, 'dessert', [
+  ['croissant', '크로와상'], ['bagel', '베이글'], ['donut', '도넛'], ['muffin', '머핀'], ['cookie', '쿠키'], ['brownie', '브라우니'],
+  ['injeolmi', '인절미 (떡)', { summary: '떡은 냉장하면 딱딱해져요. 당일 먹을 것만 두고 나머지는 바로 냉동하세요.', storage: { room: '당일 섭취 권장', fridge: '딱딱해짐', freezer: '가능 (소분해서)' }, recommend: 'freezer' }],
+  ['yakgwa', '약과']
+]));
+FOODS.push.apply(FOODS, many(pie, 'dessert', [['apple-pie', '애플파이'], ['pumpkin-pie', '호박파이']]));
+FOODS.push({
+  id: 'ice-cream', name: '아이스크림', cat: 'dessert',
+  summary: '아이스크림은 항상 냉동하고, 녹았다가 다시 언 것은 식감과 위생이 모두 나빠져요.',
+  storage: { room: '두지 않기', fridge: '두지 않기', freezer: '포장 표시 기한까지' },
+  recommend: 'freezer',
+  tips: ['장 본 뒤 가장 먼저 냉동실에 넣기', '먹을 만큼 덜고 바로 다시 넣기', '냉동실 문 쪽보다 안쪽에 두기'],
+  discard: ['녹았다가 다시 얼어 얼음 결정이 많이 생겼을 때', '이상한 냄새가 날 때', '포장이 부풀거나 터졌을 때'],
+  sources: ['mfds']
+});
