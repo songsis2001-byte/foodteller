@@ -446,3 +446,12 @@ a.cat-card { color: var(--text); }
 }
 .back-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .article .cost-help { padding: 12px 16px; margin: 4px 0 12px; } .article .cost-help p { margin: 0; font-size: 14px; line-height: 1.7; }
+
+/* 음식 설명 (모양·맛·곁들임) */
+.desc-list { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.desc-row { display: flex; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.desc-row:last-child { border-bottom: none; }
+.desc-row dt { flex: 0 0 92px; font-size: 13px; font-weight: 700; color: var(--accent); padding-top: 2px; }
+.desc-row dd { margin: 0; font-size: 15px; line-height: 1.7; color: var(--text); }
+@media (max-width: 480px) { .desc-row { flex-direction: column; gap: 4px; } .desc-row dt { flex: none; } }
+@media (min-width: 1024px) { .desc-row dd { font-size: 16px; } }

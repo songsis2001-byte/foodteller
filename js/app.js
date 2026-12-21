@@ -171,6 +171,17 @@ function initDetail() {
       '<div class="photo-grid" id="photo-grid"></div>' +
       '<p class="note photo-note">사진은 위키미디어 공용의 자유 이용 사진을 자동으로 불러와요. 음식과 다른 사진이 나올 수도 있어요.</p></section>';
 
+  // 음식 설명 (describe.js가 있을 때만)
+  if (typeof DESCRIBE !== 'undefined' && DESCRIBE[food.id]) {
+    const d = DESCRIBE[food.id];
+    const raw = ['vegetable', 'fruit', 'meat', 'seafood', 'dairy', 'grain', 'jang', 'sauce', 'alcohol'].indexOf(food.cat) !== -1;
+    html += '<section class="section describe"><h2>' + esc(food.name) + ', 어떤 ' + (raw ? '식품' : '음식') + '인가요?</h2><dl class="desc-list">' +
+      '<div class="desc-row"><dt>모양</dt><dd>' + esc(d.look) + '</dd></div>' +
+      '<div class="desc-row"><dt>맛</dt><dd>' + esc(d.taste) + '</dd></div>' +
+      (d.pair ? '<div class="desc-row"><dt>' + esc(d.pairLabel || '곁들이면 좋아요') + '</dt><dd>' + esc(d.pair) + '</dd></div>' : '') +
+      '</dl></section>';
+  }
+
   // 보관 기간 (개봉 후 정보가 있는 식품만 버튼이 생겨요)
   html += '<section class="section"><h2>보관 기간 한눈에</h2>';
   if (food.opened) {
