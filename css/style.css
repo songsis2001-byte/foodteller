@@ -358,3 +358,11 @@ a.cat-card { color: var(--text); }
   .feature-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 분류 페이지 검색 */
+.cat-search { margin-bottom: 18px; }
+.cat-search .search-field { height: 50px; color: var(--text-mute); }
+.cat-search .search-results { top: 56px; max-height: 360px; overflow-y: auto; }
+.search-results a.active { background: var(--accent-soft); }
+.search-note { padding: 8px 12px 4px; font-size: 12px; color: var(--text-mute); }
+.cat-list li[hidden] { display: none; }

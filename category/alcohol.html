@@ -39,6 +39,14 @@
   </header>
   <main>
     <section class="detail-top">
+      <div class="search-box cat-search">
+        <label for="cat-search" class="sr-only">술에서 찾기</label>
+        <div class="search-field">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="cat-search" type="search" placeholder="술에서 찾기 (예: ㄷ, ㄷㅍ, 대파)" autocomplete="off" data-cat-name="술">
+        </div>
+        <ul id="cat-search-results" class="search-results" hidden></ul>
+      </div>
       <nav class="breadcrumb" aria-label="위치"><a href="/index.html">홈</a><span aria-hidden="true">›</span><span class="current">술</span></nav>
       <h1>술 보관법 모음 · 냉장 냉동 기간</h1>
       <p>술을 실온·냉장·냉동 중 어디에 얼마나 두면 좋은지 정리했어요. 음식을 누르면 보관 기간과 신선하게 두는 요령, 상했을 때 버리는 신호를 볼 수 있어요.</p>
@@ -60,5 +68,6 @@
     <p>보관 기간은 일반적인 참고용 가이드입니다. 포장에 적힌 보관 방법과 날짜를 먼저 따르고, 냄새·색·상태가 이상하면 드시지 마세요.</p>
   </div>
 </footer>
+<script src="/js/cat-search.js" defer></script>
 </body>
 </html>
