@@ -286,3 +286,4 @@ a:hover { color: var(--accent); }
 .ref { font-size: 12px; color: var(--accent); text-decoration: none; margin-left: 2px; vertical-align: super; }
 .recipe-sources { padding-left: 20px; margin: 0; font-size: 13px; line-height: 1.7; }
 .recipe-sources a { color: var(--text-sub); }
+.footer-links { margin: 6px 0 10px; font-size: 13px; } .footer-links a { color: inherit; }

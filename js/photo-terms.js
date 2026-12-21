@@ -117,3 +117,16 @@ function photoTerm(name) {
   var base = name.replace(/\s*\(.*?\)\s*/g, '').trim();
   return PHOTO_TERMS[base] || null;
 }
+
+// 직접 확인한 사진 (위키미디어 파일 이름). 엉뚱한 사진이 나오는 음식은 여기에 추가하면 고정돼요.
+var PHOTO_PINS = {
+  '무': ['File:Korean radish (mu).jpg', 'File:Mu (Korean radish).jpg', 'File:Mu - Korean radish.jpg'],
+  '고구마순': ['File:Goguma-julgi-bokkeum.jpg'],
+  '돌나물': ['File:Dolnamul-ttangkong-salad.jpg', 'File:돌나물.JPG'],
+  '시래기': ['File:Siraegi.jpg', 'File:Siraegi drying.jpg', 'File:Mucheong siraegi (drying Korean radish greens).jpg'],
+  '우거지': ['File:Ugeoji.jpg', 'File:Ugeoji 1.jpg', 'File:Sagol-ugeoji-guk.jpg'],
+  '오미자 (생)': ['File:Omija berries from different regions.jpg', 'File:Jilin Mt. Changbai omija berries.jpg'],
+  '곰취': ['File:Dried gomchwi.jpg'],
+  '달래': ['File:Dallae-ganjang.jpg', 'File:Dallae-doenjang-guk.jpg'],
+  '김': ['File:Korean laver-Gim-01.jpg', 'File:Racks laver.jpg']
+};

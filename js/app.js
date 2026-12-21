@@ -20,8 +20,9 @@ function findCategory(id) {
   return CATEGORIES.find(function (c) { return c.id === id; });
 }
 
+// 음식마다 따로 만든 페이지 주소 (/food/아이디.html)
 function foodLink(food) {
-  return 'food.html?id=' + encodeURIComponent(food.id);
+  return '/food/' + encodeURIComponent(food.id) + '.html';
 }
 
 // 띄어쓰기를 무시하고 비교해요 ("깐마늘"로 검색해도 "깐 마늘"이 나오게)
@@ -140,7 +141,13 @@ const STORAGE_INFO = {
 
 function initDetail() {
   const main = document.getElementById('food-detail');
-  const id = new URLSearchParams(window.location.search).get('id');
+  const id = main.dataset.foodId || new URLSearchParams(window.location.search).get('id');
+  // 미리 만들어 둔 음식 페이지면 화면은 그대로 두고 버튼과 사진만 연결해요
+  if (main.dataset.prerendered) {
+    const pre = findFood(id);
+    if (pre) { bindDetail(main, pre); loadPhotos(pre); }
+    return;
+  }
   const food = id ? findFood(id) : null;
 
   // 없는 식품이면 안내 화면
@@ -253,7 +260,13 @@ function initDetail() {
     '<p class="disclaimer">보관 기간은 일반적인 참고용 가이드입니다. 포장에 적힌 보관 방법과 날짜를 먼저 따르고, 냄새·색·상태가 이상하면 드시지 마세요.</p></section>';
 
   main.innerHTML = html;
+  renderStorage(food, food.opened || food.storage);
+  bindDetail(main, food);
+  loadPhotos(food);
+}
 
+// 개봉 전/후 버튼을 연결해요
+function bindDetail(main, food) {
   // 개봉 전/후 버튼
   const tabs = main.querySelectorAll('.tab');
   tabs.forEach(function (tab) {
@@ -262,8 +275,6 @@ function initDetail() {
       renderStorage(food, food[tab.dataset.state]);
     });
   });
-  renderStorage(food, food.opened || food.storage);
-  loadPhotos(food);
 }
 
 // 위키미디어 공용에서 사진 3장을 불러와요 (출처·라이선스 표시)
@@ -283,22 +294,56 @@ function searchCommons(query) {
     });
   }).catch(function () { return []; });
 }
+// 위키미디어 파일 이름으로 사진 정보를 가져와요
+function commonsByTitles(titles) {
+  if (!titles.length) return Promise.resolve([]);
+  const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
+    '&titles=' + encodeURIComponent(titles.join('|')) + '&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=480';
+  return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    return titles.map(function (t) {
+      return pages.find(function (p) { return p.title.replace(/_/g, ' ') === t.replace(/_/g, ' '); });
+    }).filter(function (p) { return p && p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl; });
+  }).catch(function () { return []; });
+}
+// 위키데이터에 등록된 음식의 대표 사진 (요리 이름처럼 뜻이 분명한 음식만)
+const DISH_CATS = ['korean', 'chinese', 'western', 'japanese', 'southeast', 'indian', 'latin', 'dessert', 'kimchi', 'alcohol', 'jang', 'grain'];
+function wikidataPhoto(food) {
+  if (DISH_CATS.indexOf(food.cat) === -1) return Promise.resolve([]);
+  const name = food.name.replace(/\s*\(.*?\)\s*/g, '').trim();
+  const url = 'https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=ko&uselang=ko&type=item&limit=1&search=' + encodeURIComponent(name);
+  return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    const hit = data && data.search && data.search[0];
+    if (!hit || (hit.label || '').replace(/\s/g, '') !== name.replace(/\s/g, '')) return [];
+    return fetch('https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&property=P18&entity=' + hit.id)
+      .then(function (r) { return r.json(); })
+      .then(function (c) {
+        const claim = c && c.claims && c.claims.P18 && c.claims.P18[0];
+        const file = claim && claim.mainsnak && claim.mainsnak.datavalue && claim.mainsnak.datavalue.value;
+        return file ? commonsByTitles(['File:' + file]) : [];
+      });
+  }).catch(function () { return []; });
+}
+
 function loadPhotos(food) {
   if (typeof photoTerm !== 'function') return;
   const term = photoTerm(food.name);
   if (!term) return;
+  const pinned = (typeof PHOTO_PINS !== 'undefined' && PHOTO_PINS[food.name]) || [];
   const exclude = PHOTO_EXCLUDE + (['vegetable', 'fruit'].indexOf(food.cat) !== -1 ? PRODUCE_EXCLUDE : '');
   const koName = food.name.replace(/\s*\(.*?\)\s*/g, '').trim();
   const queries = [term + ' food' + exclude, term + exclude, koName];
   const picks = [];
   const seen = {};
-  (function next(i) {
+  const add = function (list) { list.forEach(function (p) { if (picks.length < 3 && !seen[p.title]) { seen[p.title] = 1; picks.push(p); } }); };
+  commonsByTitles(pinned).then(function (list) {
+    add(list);
+    return picks.length >= 3 ? [] : wikidataPhoto(food);
+  }).then(function (list) { add(list); next(0); });
+  function next(i) {
     if (picks.length >= 3 || i >= queries.length) return show();
-    searchCommons(queries[i]).then(function (list) {
-      list.forEach(function (p) { if (picks.length < 3 && !seen[p.title]) { seen[p.title] = 1; picks.push(p); } });
-      next(i + 1);
-    });
-  })(0);
+    searchCommons(queries[i]).then(function (list) { add(list); next(i + 1); });
+  }
   function show() {
     if (!picks.length) return;
     const strip = function (h) { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim(); };
