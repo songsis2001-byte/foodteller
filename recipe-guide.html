@@ -23,7 +23,7 @@
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://foodeteller.com/recipe-guide">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261222c">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8985796655358375"
      crossorigin="anonymous"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://foodeteller.com/"}, {"@type": "ListItem", "position": 2, "name": "집밥 레시피", "item": "https://foodeteller.com/recipe-guide"}]}</script>
@@ -46,20 +46,21 @@
     <article class="article">
       <nav class="breadcrumb" aria-label="위치"><a href="/index.html">홈</a><span aria-hidden="true">›</span><span class="current">집밥 레시피</span></nav>
       <h1>집밥 레시피 · 재료 원가 계산기</h1>
-      <p class="lead">집에서 해 먹으면 정말 아낄까요? 레시피를 하나 고르고 산 가격만 넣으면 한 끼 원가와 배달과의 차이를 바로 계산해 드려요. 계량과 불 세기처럼 레시피를 따라 할 때 헷갈리는 기본도 함께 정리했어요.</p>
+      <p class="lead">집에서 해 먹으면 정말 아낄까요? 레시피를 하나 고르고 구입 가격만 넣으면 한 끼 원가와 배달과의 차이를 바로 계산해 드려요. 계량과 불 세기처럼 레시피를 따라 할 때 헷갈리는 기본도 함께 정리했어요.</p>
 
       <section class="tool-card" aria-labelledby="cc-title">
         <h2 id="cc-title">재료 원가 계산기</h2>
-        <p class="tool-desc">레시피를 고르면 재료와 쓰는 양이 자동으로 채워져요. 마트에서 산 <strong>가격</strong>과 <strong>산 양</strong>만 넣으면 한 끼 원가가 나와요. 입력한 가격은 이 브라우저에 기억해 두어 다음 레시피에도 다시 채워져요.</p>
+        <p class="tool-desc">레시피를 고르면 재료와 쓰는 양이 자동으로 채워져요. 마트에서 산 <strong>구입 가격</strong>과 <strong>구입한 양(포장 용량)</strong>만 넣으면 한 끼 원가가 나와요. 입력한 가격은 이 브라우저에 기억해 두어 다음 레시피에도 다시 채워져요.</p>
         <div class="search-box tool-search">
           <label for="cc-recipe" class="tool-label">레시피</label>
           <div class="search-field"><input id="cc-recipe" type="search" placeholder="예: 김치찌개, ㅈㅇㅂㄲ" autocomplete="off"></div>
           <ul id="cc-recipe-results" class="search-results" hidden></ul>
         </div>
         <p id="cc-link" class="tool-note"></p>
+        <div class="box cost-help"><p><strong>이렇게 넣어요:</strong> 스팸 200g짜리를 3,000원에 샀고 100g을 쓴다면 → 쓰는 양 <b>100 g</b>, 구입 가격 <b>3000</b>, 구입한 양 <b>200 g</b>. 원가 칸에 <b>1,500원</b>이 나와요.</p></div>
         <div class="table-wrap">
           <table class="cost-table">
-            <thead><tr><th>재료</th><th>쓰는 양</th><th>산 가격(원)</th><th>산 양</th><th>원가</th><th></th></tr></thead>
+            <thead><tr><th>재료</th><th>쓰는 양</th><th>구입 가격(원)</th><th>구입한 양 (포장 용량)</th><th>원가</th><th></th></tr></thead>
             <tbody id="cc-rows"></tbody>
           </table>
         </div>
@@ -72,7 +73,7 @@
       </section>
 
       <h2>1. 원가 계산, 이렇게 해요</h2>
-      <p>원가 계산의 원리는 간단해요. <strong>산 가격 × (쓴 양 ÷ 산 양)</strong>이에요. 예를 들어 두부 한 모(300g)를 2,000원에 샀고 찌개에 절반(150g)을 썼다면, 그 찌개에 들어간 두부 값은 1,000원이에요. 계산기는 g과 kg, ml와 L, 큰술·작은술·컵처럼 서로 바꿀 수 있는 단위를 알아서 맞춰 줘요. "개"나 "모"처럼 세는 단위는 산 양도 같은 단위로 넣어 주세요. 단위가 맞지 않으면 원가 칸에 "단위 확인"이라고 나와요.</p>
+      <p>원가 계산의 원리는 간단해요. <strong>구입 가격 × (쓰는 양 ÷ 구입한 양)</strong>이에요. 예를 들어 두부 한 모(300g)를 2,000원에 샀고 찌개에 절반(150g)을 썼다면, 그 찌개에 들어간 두부 값은 1,000원이에요. 계산기는 g과 kg, ml와 L, 큰술·작은술·컵처럼 서로 바꿀 수 있는 단위를 알아서 맞춰 줘요. 설탕 1큰술처럼 부피로 쓰고 무게(kg)로 산 재료는 1ml ≈ 1g으로 어림해서 계산하고 원가 옆에 * 표시를 붙여요. "개"나 "모"처럼 세는 단위는 구입한 양도 같은 단위로 넣어 주세요. 단위가 서로 바뀌지 않으면 원가 칸에 "단위 확인"이라고 나와요.</p>
       <p>소금, 후추, 식용유처럼 조금씩 쓰는 양념은 빈칸으로 두어도 괜찮아요. 한 번에 드는 돈이 아주 적어서 전체 원가에 큰 차이가 없어요. 대신 고기, 해산물, 치즈처럼 비싼 재료는 꼭 넣어야 실제와 비슷한 값이 나와요. 계산 결과의 "빈칸 ○개는 빠졌어요"라는 문구로 빠진 재료가 몇 개인지 확인할 수 있어요.</p>
       <div class="box">
         <p><strong>배달과 비교해 보세요.</strong> "배달 1인분 가격"에 자주 시키는 메뉴의 가격을 넣으면 집에서 만들 때 얼마를 아끼는지 퍼센트로 보여 줘요. 배달비와 최소 주문 금액까지 생각하면 실제 차이는 더 커질 때가 많아요.</p>
@@ -170,6 +171,6 @@
 <script src="/js/foods.js"></script>
 <script src="/js/recipes.js"></script>
 <script src="/js/recipes-detail.js"></script>
-<script src="/js/tools.js"></script>
+<script src="/js/tools.js?v=20261222c"></script>
 </body>
 </html>

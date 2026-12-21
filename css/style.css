@@ -445,3 +445,4 @@ a.cat-card { color: var(--text); }
   font: inherit; font-size: 14px; font-weight: 700; color: var(--text-sub); cursor: pointer;
 }
 .back-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.article .cost-help { padding: 12px 16px; margin: 4px 0 12px; } .article .cost-help p { margin: 0; font-size: 14px; line-height: 1.7; }

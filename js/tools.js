@@ -226,13 +226,21 @@
     if (s.indexOf('/') !== -1) { var p = s.split('/'); return Number(p[0]) / Number(p[1]); }
     return Number(s);
   }
-  // "두부 1/2모 (150g)" → {name:'두부', amount:0.5, unit:'모'}
+  // "두부 1/2모 (150g)" → {name:'두부', amount:150, unit:'g'}  (괄호 안 g·ml가 있으면 그걸 써요)
+  var LIQUID = /간장|기름|식용유|액젓|식초|물엿|올리고당|맛술|청주|소주|와인|우유|생크림|육수|국물|물|소스|드레싱|술/;
   function parseIngredient(text) {
+    var paren = text.match(/\(\s*(\d+(?:\.\d+)?)\s*(kg|g|ml|L|l)\s*\)/);
     var t = text.replace(/\(.*?\)/g, ' ').trim();
     var m = t.match(/^(.*?)\s*(\d+(?:\.\d+)?(?:\/\d+)?)\s*(kg|g|ml|L|l|큰술|작은술|컵|개|모|대|포기|줌|장|봉지|팩|마리|쪽|공기)/);
-    if (!m) return { name: t.replace(/\s*(약간|조금|적당량|한 줌).*$/, '').trim() || t, amount: '', unit: 'g' };
-    var unit = m[3] === 'l' ? 'L' : m[3] === '팩' ? '봉지' : m[3];
-    return { name: m[1].trim() || t, amount: parseFraction(m[2]), unit: unit };
+    var name = m ? (m[1].trim() || t) : (t.replace(/\s*(약간|조금|적당량|한 줌).*$/, '').trim() || t);
+    var amount = '', unit = 'g';
+    if (m) { amount = parseFraction(m[2]); unit = m[3] === 'l' ? 'L' : m[3] === '팩' ? '봉지' : m[3]; }
+    if (paren && !UNITS[unit]) {          // "1/2모 (150g)" → 150g
+      amount = Number(paren[1]); unit = paren[2] === 'l' ? 'L' : paren[2];
+    }
+    // 마트에서 사는 단위: 무게·부피 단위면 g 또는 ml, 세는 단위면 그대로
+    var buyUnit = UNITS[unit] ? (UNITS[unit][0] === 'v' || LIQUID.test(name) ? (LIQUID.test(name) ? 'ml' : 'g') : 'g') : unit;
+    return { name: name, amount: amount, unit: unit, buyUnit: buyUnit };
   }
   function toBase(n, unit) { var u = UNITS[unit]; return u ? [u[0], n * u[1]] : [unit, n]; }
 
@@ -266,8 +274,8 @@
       tr.innerHTML =
         '<td data-label="재료"><input class="c-name" type="text" value="' + esc(ing.name) + '" placeholder="재료"></td>' +
         '<td class="pair" data-label="쓰는 양"><input class="c-use" type="number" min="0" step="any" inputmode="decimal" value="' + esc(ing.amount) + '" placeholder="0">' + unitSelect('c-use-u', ing.unit) + '</td>' +
-        '<td data-label="산 가격(원)"><input class="c-price" type="number" min="0" step="10" inputmode="numeric" value="' + esc(saved.price || '') + '" placeholder="예: 3000"></td>' +
-        '<td class="pair" data-label="산 양"><input class="c-buy" type="number" min="0" step="any" inputmode="decimal" value="' + esc(saved.buy || '') + '" placeholder="0">' + unitSelect('c-buy-u', saved.unit || ing.unit) + '</td>' +
+        '<td data-label="구입 가격(원)"><input class="c-price" type="number" min="0" step="10" inputmode="numeric" value="' + esc(saved.price || '') + '" placeholder="예: 3,000"></td>' +
+        '<td class="pair" data-label="구입한 양 (포장 용량)"><input class="c-buy" type="number" min="0" step="any" inputmode="decimal" value="' + esc(saved.buy || '') + '" placeholder="예: 500">' + unitSelect('c-buy-u', saved.unit || ing.buyUnit || ing.unit) + '</td>' +
         '<td class="c-cost" data-label="원가">-</td>' +
         '<td class="c-del"><button type="button" class="memo-del" aria-label="이 재료 지우기">✕</button></td>';
       body.appendChild(tr);
@@ -293,7 +301,7 @@
     delivEl.addEventListener('input', calc);
 
     function calc() {
-      var total = 0, counted = 0, missing = 0;
+      var total = 0, counted = 0, missing = 0, approxN = 0;
       body.querySelectorAll('tr').forEach(function (tr) {
         var name = tr.querySelector('.c-name').value.trim();
         var use = Number(tr.querySelector('.c-use').value);
@@ -304,17 +312,22 @@
         if (name && price && buy) prices[name] = { price: price, buy: buy, unit: bu };
         if (!price || !buy || !use) { cell.textContent = '-'; if (name) missing++; return; }
         var a = toBase(use, uu), b = toBase(buy, bu);
-        if (a[0] !== b[0]) { cell.textContent = '단위 확인'; cell.title = '쓴 양과 산 양의 단위가 서로 바뀌지 않아요 (예: g ↔ 개)'; missing++; return; }
+        var approx = false;
+        if (a[0] !== b[0] && UNITS[uu] && UNITS[bu]) approx = true;   // 무게 ↔ 부피는 1ml ≈ 1g으로 어림
+        else if (a[0] !== b[0]) { cell.textContent = '단위 확인'; cell.title = '쓰는 양과 구입한 양의 단위가 서로 바뀌지 않아요 (예: g ↔ 개). 단위를 같게 맞춰 주세요.'; missing++; return; }
         var cost = price * a[1] / b[1];
-        cell.textContent = won(cost);
+        cell.textContent = won(cost) + (approx ? '*' : '');
+        cell.title = approx ? '무게와 부피를 1ml ≈ 1g으로 어림해서 계산했어요' : '';
+        if (approx) approxN++;
         total += cost; counted++;
       });
       store('ft-prices', prices);
       var serv = Math.max(1, Number(servEl.value) || 1);
-      if (!counted) { out.innerHTML = '<p class="tool-note">재료마다 산 가격과 산 양을 넣으면 원가가 계산돼요.</p>'; return; }
+      if (!counted) { out.innerHTML = '<p class="tool-note">재료마다 구입 가격과 구입한 양(포장 용량)을 넣으면 원가가 계산돼요.</p>'; return; }
       var per = total / serv;
       var html = '<p class="tool-food">계산된 재료 ' + counted + '개' + (missing ? ' · 빈칸 ' + missing + '개는 빠졌어요' : '') + '</p>' +
-        '<p class="tool-big">전체 ' + won(total) + ' · 1인분 ' + won(per) + '</p>';
+        '<p class="tool-big">전체 ' + won(total) + ' · 1인분 ' + won(per) + '</p>' +
+        (approxN ? '<p class="tool-note">* 표시는 무게와 부피(예: 큰술 ↔ g)를 1ml ≈ 1g으로 어림한 값이에요.</p>' : '');
       var deliv = Number(delivEl.value);
       if (deliv > 0) {
         var diff = deliv - per;
