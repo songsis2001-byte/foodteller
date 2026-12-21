@@ -34,6 +34,10 @@
       <img class="logo-icon" src="/icons/icon-192.png" width="30" height="30" alt="">
       <span class="logo-text">푸드텔러</span>
     </a>
+    <button type="button" class="back-btn" onclick="if(document.referrer.indexOf(location.host)!==-1&amp;&amp;history.length>1){history.back()}else{location.href='/index.html'}" aria-label="뒤로 가기">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>뒤로</span>
+    </button>
   </header>
 
   <main>

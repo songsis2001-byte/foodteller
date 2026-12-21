@@ -437,3 +437,11 @@ a.cat-card { color: var(--text); }
   .cost-table .c-del { position: absolute; top: 28px; right: 0; }
   .cost-table .c-del::before { content: none; }
 }
+
+/* 뒤로 가기 버튼 (오른쪽 위) */
+.back-btn {
+  display: inline-flex; align-items: center; gap: 2px; height: 38px; padding: 0 12px 0 8px;
+  border: 1px solid var(--line); border-radius: 999px; background: #FFFFFF;
+  font: inherit; font-size: 14px; font-weight: 700; color: var(--text-sub); cursor: pointer;
+}
+.back-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
