@@ -44,25 +44,19 @@ function initHome() {
     chipList(FOODS.filter(function (f) { return f.popular; }));
 
   // 2) 식품 개수
-  document.getElementById('food-count').textContent = FOODS.length + '개 식품';
+  const count = document.getElementById('food-count');
+  if (count) count.textContent = FOODS.length + '개 식품';
 
-  // 3) 분류 카드
+  // 3) 분류 카드는 분류 페이지(/category/...) 링크로 HTML에 들어 있어요.
+  //    (예전처럼 비어 있는 경우에만 만들어요)
   const grid = document.getElementById('cat-grid');
-  grid.innerHTML = CATEGORIES.map(function (c) {
-    const list = FOODS.filter(function (f) { return f.cat === c.id; });
-    const sample = list.slice(0, 3).map(function (f) { return f.name; }).join(', ');
-    return '<button type="button" class="cat-card' + (c.korean ? ' korean' : '') + '" data-cat="' + c.id + '">' +
-      '<span class="cat-name">' + esc(c.name) + '</span>' +
-      '<span class="cat-sample">' + esc(sample) + '…</span>' +
-      '</button>';
-  }).join('');
-
-  // 분류 카드를 누르면 그 분류의 식품 목록을 보여 줘요
-  grid.addEventListener('click', function (e) {
-    const card = e.target.closest('.cat-card');
-    if (!card) return;
-    showCategory(card.dataset.cat);
-  });
+  if (grid && !grid.children.length) {
+    grid.innerHTML = CATEGORIES.map(function (c) {
+      const sample = FOODS.filter(function (f) { return f.cat === c.id; }).slice(0, 3).map(function (f) { return f.name; }).join(', ');
+      return '<a class="cat-card' + (c.korean ? ' korean' : '') + '" href="/category/' + c.id + '.html">' +
+        '<span class="cat-name">' + esc(c.name) + ' ›</span><span class="cat-sample">' + esc(sample) + '…</span></a>';
+    }).join('');
+  }
 
   // 4) 검색
   initSearch();
@@ -167,7 +161,7 @@ function initDetail() {
   let html =
     '<section class="detail-top">' +
       '<nav class="breadcrumb" aria-label="위치"><a href="index.html">홈</a><span aria-hidden="true">›</span>' +
-      '<span>' + esc(cat.name) + '</span><span aria-hidden="true">›</span>' +
+      '<a href="/category/' + cat.id + '.html">' + esc(cat.name) + '</a><span aria-hidden="true">›</span>' +
       '<span class="current">' + esc(food.name) + '</span></nav>' +
       '<h1>' + esc(food.name) + ' 보관법</h1>' +
       '<p>' + esc(food.summary) + '</p>' +
