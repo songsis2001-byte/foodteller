@@ -78,24 +78,24 @@ var PHOTO_TERMS_RAW = "" +
 "양념장=yangnyeomjang;맛술=mirin;요리술=cooking wine;사과식초=apple cider vinegar;현미식초=rice vinegar;발사믹 식초=balsamic vinegar;매실청=maesil syrup;유자청=yuja cha;레몬청=lemon syrup jar;생강청=ginger syrup;" +
 "꿀=honey jar;메이플 시럽=maple syrup;올리고당=syrup bottle;물엿=mulyeot;초콜릿 시럽=chocolate syrup;카라멜 소스=caramel sauce;딸기잼=strawberry jam;블루베리잼=blueberry jam;사과잼=apple jam;마멀레이드=marmalade;" +
 "땅콩버터=peanut butter;초코 스프레드=chocolate spread;올리브유=olive oil;식용유=vegetable oil bottle;포도씨유=grapeseed oil;카놀라유=canola oil;들기름=perilla oil;아보카도 오일=avocado oil;트러플 오일=truffle oil;갈릭 버터 소스=garlic butter;" +
-"배추=napa cabbage;알배기배추=napa cabbage;청경채=bok choy;쑥갓=crown daisy greens;미나리=water dropwort minari;부추=garlic chives;쪽파=scallions;얼갈이배추=Korean cabbage greens;열무=yeolmu radish greens;케일=kale;" +
-"근대=chard;아욱=mallow leaves;비름나물=amaranth greens;취나물=chwinamul;곰취=Ligularia fischeri;냉이=shepherd's purse;달래=wild chive;쑥=mugwort;돌나물=Sedum sarmentosum;참나물=Pimpinella brachycarpa;" +
-"고사리=bracken fern fiddlehead;고구마순=sweet potato stems;시래기=siraegi;우거지=ugeoji;양상추=iceberg lettuce;로메인=romaine lettuce;적상추=red leaf lettuce;치커리=chicory leaves;루꼴라=arugula;비타민=tatsoi;" +
-"어린잎채소=baby leaf salad;적양배추=red cabbage;방울양배추=brussels sprouts;콜리플라워=cauliflower;콜라비=kohlrabi;비트=beetroot;연근=lotus root;우엉=burdock root;도라지=bellflower root;더덕=deodeok;" +
-"생강=ginger root;마=yam Dioscorea;순무=turnip;알타리무=chonggak radish;래디시=radishes;파스닙=parsnip;돼지감자=jerusalem artichoke;토란=taro;단호박=kabocha squash;늙은호박=pumpkin;" +
+"배추=napa cabbage;알배기배추=napa cabbage;청경채=bok choy;쑥갓=ssukgat;미나리=water dropwort minari;부추=garlic chives;쪽파=scallions;얼갈이배추=Korean cabbage greens;열무=yeolmu;케일=kale;" +
+"근대=chard;아욱=Malva verticillata leaves;비름나물=amaranth leaves;취나물=chwinamul;곰취=gomchwi namul;냉이=naengi Korean food;달래=dallae Korean;쑥=ssuk mugwort;돌나물=dolnamul;참나물=chamnamul;" +
+"고사리=gosari fernbrake;고구마순=goguma julgi;시래기=siraegi;우거지=ugeoji;양상추=iceberg lettuce;로메인=romaine lettuce;적상추=red leaf lettuce;치커리=chicory leaves;루꼴라=arugula;비타민=tatsoi;" +
+"어린잎채소=baby leaf salad;적양배추=red cabbage;방울양배추=brussels sprouts;콜리플라워=cauliflower;콜라비=kohlrabi;비트=beetroot;연근=lotus root;우엉=burdock root;도라지=doraji root;더덕=deodeok root;" +
+"생강=ginger root;마=nagaimo;순무=turnip;알타리무=chonggak radish;래디시=radishes;파스닙=parsnip;돼지감자=jerusalem artichoke;토란=taro;단호박=kabocha squash;늙은호박=pumpkin;" +
 "쥬키니=zucchini;가지=eggplant;청양고추=green chili peppers;풋고추=green peppers chili;꽈리고추=shishito peppers;오이고추=green pepper;피망=green bell pepper;방울토마토=cherry tomatoes;대추토마토=grape tomatoes;옥수수=corn on the cob;" +
 "완두콩=green peas;풋콩=edamame;강낭콩=kidney beans fresh;껍질콩=green beans;아스파라거스=asparagus;셀러리=celery;리크=leeks;죽순=bamboo shoots;통마늘=garlic bulbs;마늘종=garlic scapes;" +
 "적양파=red onion;샬롯=shallots;햇양파=onions;자색 고구마=purple sweet potato;알감자=baby potatoes;콩나물=soybean sprouts;숙주=mung bean sprouts;새싹채소=microgreens;표고버섯=shiitake;느타리버섯=oyster mushroom;" +
-"새송이버섯=king oyster mushroom;팽이버섯=enoki mushroom;양송이버섯=button mushrooms;목이버섯=wood ear mushroom;만가닥버섯=shimeji mushroom;송이버섯=matsutake;능이버섯=Sarcodon aspratus;말린 표고버섯=dried shiitake;무말랭이=dried radish strips;말린 고사리=dried fernbrake;" +
-"말린 나물=dried namul;바질=basil leaves;고수=coriander cilantro;파슬리=parsley;로즈마리=rosemary herb;타임=thyme herb;민트=mint leaves;딜=dill herb;레몬그라스=lemongrass;오크라=okra;" +
+"새송이버섯=king oyster mushroom;팽이버섯=enoki mushroom;양송이버섯=button mushrooms;목이버섯=wood ear mushroom;만가닥버섯=shimeji mushroom;송이버섯=matsutake;능이버섯=neungi mushroom;말린 표고버섯=dried shiitake;무말랭이=dried radish strips;말린 고사리=dried fernbrake;" +
+"말린 나물=dried namul;바질=basil leaves;고수=coriander leaves;파슬리=parsley;로즈마리=rosemary herb;타임=thyme herb;민트=mint leaves;딜=dill herb;레몬그라스=lemongrass;오크라=okra;" +
 "여주=bitter melon;아티초크=artichoke;자른 양배추=cut cabbage;자른 단호박=kabocha slices;손질한 채소 믹스=chopped vegetables;샐러드 팩=packaged salad;청사과=green apple;아오리 사과=green apple;신고배=Asian pear;서양배=pear fruit;" +
 "단감=fuyu persimmon;홍시=ripe persimmon;곶감=gotgam dried persimmon;대봉감=hachiya persimmon;한라봉=hallabong;천혜향=citrus fruit;레드향=citrus fruit;황금향=citrus fruit;오렌지=orange fruit;자몽=grapefruit;" +
 "라임=lime fruit;유자=yuzu fruit;금귤=kumquat;청귤=green tangerine;샤인머스캣=shine muscat grapes;거봉=kyoho grapes;캠벨포도=campbell early grapes;청포도=green grapes;체리=cherries;라즈베리=raspberries;" +
-"블랙베리=blackberries;크랜베리=cranberries;오디=mulberries;아로니아=aronia berries;구스베리=gooseberries;산딸기=wild raspberries;복분자=Korean black raspberry;백도=white peach;황도=yellow peach;천도복숭아=nectarine;" +
-"자두=plums;살구=apricots;매실=maesil green plums;앵두=Nanking cherries;대추=jujube fruit;석류=pomegranate;무화과=figs fruit;참외=oriental melon chamoe;멜론=melon fruit;머스크멜론=muskmelon;" +
+"블랙베리=blackberries;크랜베리=cranberries;오디=mulberry fruit;아로니아=aronia berries;구스베리=gooseberries;산딸기=wild raspberries;복분자=Korean black raspberry;백도=white peach;황도=yellow peach;천도복숭아=nectarine;" +
+"자두=plums;살구=apricots;매실=maesil green plums;앵두=Prunus tomentosa fruit;대추=jujube fruit;석류=pomegranate;무화과=figs fruit;참외=oriental melon chamoe;멜론=melon fruit;머스크멜론=muskmelon;" +
 "애플망고=apple mango;파파야=papaya;패션프루트=passion fruit;리치=lychee;용과=dragon fruit;망고스틴=mangosteen;람부탄=rambutan;두리안=durian;구아바=guava;스타프루트=starfruit carambola;" +
-"코코넛=coconut;골드키위=golden kiwifruit;레드키위=red kiwifruit;다래=kiwiberry;몽키바나나=baby bananas;플랜틴=plantains;체리모야=cherimoya;페이조아=feijoa;모과=Chinese quince;오미자=Schisandra chinensis;" +
-"산수유=cornelian cherry;건포도=raisins;건자두=prunes;건망고=dried mango;건무화과=dried figs;건크랜베리=dried cranberries;건살구=dried apricots;건블루베리=dried blueberries;바나나칩=banana chips;코코넛칩=coconut chips;" +
+"코코넛=coconut;골드키위=golden kiwifruit;레드키위=red kiwifruit;다래=kiwiberry;몽키바나나=baby bananas;플랜틴=plantains;체리모야=cherimoya;페이조아=feijoa;모과=Chinese quince;오미자=omija berries;" +
+"산수유=sansuyu;건포도=raisins;건자두=prunes;건망고=dried mango;건무화과=dried figs;건크랜베리=dried cranberries;건살구=dried apricots;건블루베리=dried blueberries;바나나칩=banana chips;코코넛칩=coconut chips;" +
 "말린 사과칩=apple chips;자른 파인애플=pineapple chunks;자른 멜론=melon slices;자른 참외=chamoe sliced;깎은 사과=apple slices;깎은 배=pear slices;자른 망고=mango cubes;과일 컵=fruit cup;냉동 과일 믹스=frozen fruit;냉동 블루베리=frozen blueberries;" +
 "냉동 딸기=frozen strawberries;냉동 망고=frozen mango;애플수박=small watermelon;흑수박=black watermelon;레몬 슬라이스=lemon slices;청견=kiyomi tangor;비파=loquat;포멜로=pomelo;키위베리=kiwiberry;블랙커런트=blackcurrants;" +
 "하귤=natsumikan;짜장면=jajangmyeon;쟁반짜장=jajangmyeon;삼선짜장=jajangmyeon;유니짜장=jajangmyeon;사천짜장=jajangmyeon;삼선짬뽕=jjamppong;굴짬뽕=jjamppong;백짬뽕=jjamppong;차돌짬뽕=jjamppong;" +

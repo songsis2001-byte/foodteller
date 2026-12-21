@@ -206,19 +206,34 @@ function initDetail() {
     extraSources = ['waste', 'waste2'];
   }
 
-  // 집밥 레시피
-  const recipe = (typeof RECIPES !== 'undefined') ? RECIPES[food.name] : null;
+  // 집밥 레시피 (자세한 레시피가 있으면 그걸 먼저 보여 줘요)
+  const detail = (typeof RECIPES_DETAIL !== 'undefined') ? RECIPES_DETAIL[food.name] : null;
+  const recipe = detail || ((typeof RECIPES !== 'undefined') ? RECIPES[food.name] : null);
+  const heatClassOf = function (h) { return /센불/.test(h) ? 'high' : /중불/.test(h) ? 'mid' : /약불/.test(h) ? 'low' : /오븐/.test(h) ? 'oven' : 'prep'; };
   if (recipe) {
+    const steps = detail
+      ? detail.steps.map(function (st) { return { title: st[0], heat: st[1], text: st[2], refs: st[3] || [] }; })
+      : recipe.steps.map(function (st) { return { title: '', heat: st.heat, text: st.text, refs: [] }; });
+    const refLink = function (n) {
+      const src = detail.sources[n - 1];
+      return src ? '<a class="ref" href="' + esc(src[1]) + '" target="_blank" rel="noopener" title="' + esc(src[0]) + '">[' + n + ']</a>' : '';
+    };
     html += '<section class="section recipe"><h2>집밥 레시피</h2>' +
       '<div class="recipe-meta"><span>' + esc(recipe.serving) + '</span><span>' + esc(recipe.time) + '</span></div>' +
       '<h3>재료</h3><ul class="ingredients">' + recipe.ingredients.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-      '<h3>만드는 법</h3><ol class="recipe-steps">' + recipe.steps.map(function (st, i) {
-        const heatClass = /센불/.test(st.heat) ? 'high' : /중불/.test(st.heat) ? 'mid' : /약불/.test(st.heat) ? 'low' : /오븐/.test(st.heat) ? 'oven' : 'prep';
-        return '<li><span class="num">' + (i + 1) + '</span><div><span class="heat ' + heatClass + '">' + esc(st.heat) + '</span><p>' + esc(st.text) + '</p></div></li>';
+      '<h3>만드는 법</h3><ol class="recipe-steps">' + steps.map(function (st, i) {
+        return '<li><span class="num">' + (i + 1) + '</span><div>' +
+          (st.title ? '<strong class="step-title">' + esc(st.title) + '</strong> ' : '') +
+          '<span class="heat ' + heatClassOf(st.heat) + '">' + esc(st.heat) + '</span>' +
+          '<p>' + esc(st.text) + (st.refs.length ? ' ' + st.refs.map(refLink).join('') : '') + '</p></div></li>';
       }).join('') + '</ol>' +
       (recipe.tip ? '<div class="recipe-tip"><strong>팁</strong> ' + esc(recipe.tip) + '</div>' : '') +
-      '<p class="note">여러 요리 사이트와 가정식 조리법을 참고해 푸드텔러가 쉽게 다시 정리했어요. 불 세기와 시간은 화구에 따라 조금씩 달라요. ' +
-      '<a href="https://www.10000recipe.com/recipe/list.html?q=' + encodeURIComponent(food.name.replace(/\s*\(.*?\)/g, '')) + '" target="_blank" rel="noopener">다른 레시피 더 보기 (만개의레시피) ›</a></p></section>';
+      (detail
+        ? '<h3>참고한 레시피</h3><ol class="recipe-sources">' + detail.sources.map(function (s) { return '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>'; }).join('') + '</ol>' +
+          '<p class="note">위 레시피들을 비교해 푸드텔러가 쉽게 다시 정리했어요. 불 세기와 시간은 화구에 따라 조금씩 달라요.</p>'
+        : '<p class="note">여러 요리 사이트와 가정식 조리법을 참고해 푸드텔러가 쉽게 다시 정리했어요. 불 세기와 시간은 화구에 따라 조금씩 달라요. ' +
+          '<a href="https://www.10000recipe.com/recipe/list.html?q=' + encodeURIComponent(food.name.replace(/\s*\(.*?\)/g, '')) + '" target="_blank" rel="noopener">다른 레시피 더 보기 (만개의레시피) ›</a></p>') +
+      '</section>';
   }
 
   // 같은 분류의 다른 식품
@@ -252,20 +267,39 @@ function initDetail() {
 }
 
 // 위키미디어 공용에서 사진 3장을 불러와요 (출처·라이선스 표시)
+// 1) 영어 검색어 + food  2) 영어 검색어  3) 한국어 이름 순서로 찾아서 3장을 채워요.
+const PHOTO_EXCLUDE = ' -drawing -illustration -diagram -logo -map -moth -larva -insect -Köhler';
+const PRODUCE_EXCLUDE = ' -flower -flowers -blossom -inflorescence -herbarium -specimen -bud -tree';
+function searchCommons(query) {
+  const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
+    '&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' + encodeURIComponent(query + ' filetype:bitmap') +
+    '&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=480';
+  return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+    return pages.filter(function (p) {
+      const info = p.imageinfo && p.imageinfo[0];
+      return info && /jpeg|png|webp/.test(info.mime || '') && info.thumburl;
+    });
+  }).catch(function () { return []; });
+}
 function loadPhotos(food) {
   if (typeof photoTerm !== 'function') return;
   const term = photoTerm(food.name);
   if (!term) return;
-  const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
-    '&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' + encodeURIComponent(term + ' filetype:bitmap') +
-    '&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=480';
-  fetch(url).then(function (r) { return r.json(); }).then(function (data) {
-    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
-    pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
-    const picks = pages.filter(function (p) {
-      const info = p.imageinfo && p.imageinfo[0];
-      return info && /jpeg|png|webp/.test(info.mime || '') && info.thumburl;
-    }).slice(0, 3);
+  const exclude = PHOTO_EXCLUDE + (['vegetable', 'fruit'].indexOf(food.cat) !== -1 ? PRODUCE_EXCLUDE : '');
+  const koName = food.name.replace(/\s*\(.*?\)\s*/g, '').trim();
+  const queries = [term + ' food' + exclude, term + exclude, koName];
+  const picks = [];
+  const seen = {};
+  (function next(i) {
+    if (picks.length >= 3 || i >= queries.length) return show();
+    searchCommons(queries[i]).then(function (list) {
+      list.forEach(function (p) { if (picks.length < 3 && !seen[p.title]) { seen[p.title] = 1; picks.push(p); } });
+      next(i + 1);
+    });
+  })(0);
+  function show() {
     if (!picks.length) return;
     const strip = function (h) { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim(); };
     document.getElementById('photo-grid').innerHTML = picks.map(function (p) {
@@ -278,7 +312,7 @@ function loadPhotos(food) {
         '<figcaption>' + esc(artist.slice(0, 40)) + ' · ' + esc(license) + '</figcaption></figure>';
     }).join('');
     document.getElementById('photos').hidden = false;
-  }).catch(function () { /* 사진을 못 불러오면 사진 칸을 숨긴 채로 둬요 */ });
+  }
 }
 
 // 실온/냉장/냉동 카드를 그려요

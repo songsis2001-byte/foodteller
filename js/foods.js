@@ -775,10 +775,10 @@ const FOODS = [
   // ===== 술 =====
   {
     id: 'soju', name: '소주', cat: 'alcohol',
-    summary: '도수가 높아 상하지는 않지만, 개봉 후에는 향과 맛이 빠지니 뚜껑을 닫아 냉장하세요.',
+    summary: '도수가 높아 쉽게 상하지는 않아요. 개봉 전에는 서늘하고 어두운 곳에 두고, 개봉 후에는 뚜껑을 꼭 닫아 냉장하면 향과 맛이 덜 빠져요.',
     storage: { room: '서늘하고 어두운 곳', fridge: '가능', freezer: '필요 없음' },
     opened: { room: '뚜껑 닫아 서늘한 곳', fridge: '뚜껑 닫아 냉장 권장', freezer: '필요 없음' },
-    recommend: 'room',
+    recommend: 'fridge',
     tips: ['햇빛을 피해 보관하기', '개봉 후에는 뚜껑을 꼭 닫기', '남은 소주는 요리용(잡내 제거)으로 쓰기'],
     discard: ['이물질이 떠 있을 때', '평소와 다른 냄새가 날 때', '병이 깨지거나 뚜껑이 손상됐을 때'],
     sources: ['dates']
@@ -1501,11 +1501,11 @@ addGroup('fr', produce, 'fruit', [
   ['백도', 'ripen'], ['황도', 'ripen'], ['천도복숭아', 'ripen'], ['자두', 'ripen'], ['살구', 'ripen'], ['매실', 'hardfruit'], ['앵두', 'berry'], ['대추 (생)', 'hardfruit'],
   ['석류', 'hardfruit'], ['무화과', 'soft'], ['참외', 'hardfruit'], ['멜론', 'ripen'], ['머스크멜론', 'ripen'], ['애플망고', 'ripen'], ['파파야', 'ripen'], ['패션프루트', 'ripen'],
   ['리치', 'berry'], ['용과', 'soft'], ['망고스틴', 'soft'], ['람부탄', 'berry'], ['두리안', 'ripen'], ['구아바', 'ripen'], ['스타프루트', 'soft'], ['코코넛', 'cool'],
-  ['골드키위', 'ripen'], ['레드키위', 'ripen'], ['다래 (참다래)', 'ripen'], ['바나나 (덜 익은 것)', 'ripen'], ['몽키바나나', 'ripen'], ['플랜틴', 'ripen'], ['체리모야', 'ripen'], ['페이조아', 'ripen'],
+  ['골드키위', 'ripen'], ['레드키위', 'ripen'], ['다래 (참다래)', 'ripen'], ['바나나 (덜 익은 것)', 'cool'], ['몽키바나나', 'ripen'], ['플랜틴', 'ripen'], ['체리모야', 'ripen'], ['페이조아', 'ripen'],
   ['모과', 'hardfruit'], ['유자 (청 만들기용)', 'citrus'], ['오미자 (생)', 'berry'], ['산수유', 'dried'], ['건포도', 'dried'], ['건자두 (푸룬)', 'dried'], ['건망고', 'dried'], ['건무화과', 'dried'],
   ['대추 (말린 것)', 'dried'], ['건크랜베리', 'dried'], ['건살구', 'dried'], ['건블루베리', 'dried'], ['바나나칩', 'dried'], ['코코넛칩', 'dried'], ['말린 사과칩', 'dried'], ['자른 파인애플', 'cut'],
   ['자른 멜론', 'cut'], ['자른 참외', 'cut'], ['깎은 사과', 'cut'], ['깎은 배', 'cut'], ['자른 망고', 'cut'], ['과일 컵 (생과일)', 'cut'], ['냉동 과일 믹스', 'frozen'], ['냉동 블루베리', 'frozen'],
-  ['냉동 딸기', 'frozen'], ['냉동 망고', 'frozen'], ['애플수박', 'hardfruit'], ['흑수박', 'hardfruit'], ['아보카도 (익은 것)', 'ripen'], ['레몬 슬라이스', 'cut'], ['귤 (하우스)', 'citrus'], ['청견', 'citrus'],
+  ['냉동 딸기', 'frozen'], ['냉동 망고', 'frozen'], ['애플수박', 'hardfruit'], ['흑수박', 'hardfruit'], ['아보카도 (익은 것)', 'soft'], ['레몬 슬라이스', 'cut'], ['귤 (하우스)', 'citrus'], ['청견', 'citrus'],
   ['비파', 'soft'], ['포멜로', 'citrus'], ['키위베리', 'berry'], ['블랙커런트', 'berry'], ['하귤', 'citrus']
 ]);
 
