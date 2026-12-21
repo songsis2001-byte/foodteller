@@ -1,0 +1,383 @@
+// 푸드텔러 화면 동작
+// index.html(홈)과 food.html(식품 상세) 둘 다 이 파일을 써요.
+
+// ---------- 공통 도우미 ----------
+
+// 글자 속 <, > 같은 특수문자를 안전하게 바꿔요
+function esc(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function findFood(id) {
+  return FOODS.find(function (f) { return f.id === id; });
+}
+
+function findCategory(id) {
+  return CATEGORIES.find(function (c) { return c.id === id; });
+}
+
+// 음식마다 따로 만든 페이지 주소 (/food/아이디.html)
+function foodLink(food) {
+  return '/food/' + encodeURIComponent(food.id) + '.html';
+}
+
+// 띄어쓰기를 무시하고 비교해요 ("깐마늘"로 검색해도 "깐 마늘"이 나오게)
+function normalize(text) {
+  return text.replace(/\s+/g, '').toLowerCase();
+}
+
+function chipList(foods) {
+  return foods.map(function (f) {
+    return '<a class="chip" href="' + foodLink(f) + '">' + esc(f.name) + '</a>';
+  }).join('');
+}
+
+// ---------- 홈 화면 ----------
+
+function initHome() {
+  // 1) 많이 찾는 식품 버튼
+  document.getElementById('popular-chips').innerHTML =
+    chipList(FOODS.filter(function (f) { return f.popular; }));
+
+  // 2) 식품 개수
+  document.getElementById('food-count').textContent = FOODS.length + '개 식품';
+
+  // 3) 분류 카드
+  const grid = document.getElementById('cat-grid');
+  grid.innerHTML = CATEGORIES.map(function (c) {
+    const list = FOODS.filter(function (f) { return f.cat === c.id; });
+    const sample = list.slice(0, 3).map(function (f) { return f.name; }).join(', ');
+    return '<button type="button" class="cat-card' + (c.korean ? ' korean' : '') + '" data-cat="' + c.id + '">' +
+      '<span class="cat-name">' + esc(c.name) + '</span>' +
+      '<span class="cat-sample">' + esc(sample) + '…</span>' +
+      '</button>';
+  }).join('');
+
+  // 분류 카드를 누르면 그 분류의 식품 목록을 보여 줘요
+  grid.addEventListener('click', function (e) {
+    const card = e.target.closest('.cat-card');
+    if (!card) return;
+    showCategory(card.dataset.cat);
+  });
+
+  // 4) 검색
+  initSearch();
+}
+
+function showCategory(catId) {
+  const cat = findCategory(catId);
+  const box = document.getElementById('cat-foods');
+
+  document.querySelectorAll('.cat-card').forEach(function (card) {
+    card.classList.toggle('active', card.dataset.cat === catId);
+  });
+
+  document.getElementById('cat-foods-title').textContent = cat.name;
+  document.getElementById('cat-foods-list').innerHTML =
+    chipList(FOODS.filter(function (f) { return f.cat === catId; }));
+
+  box.hidden = false;
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function initSearch() {
+  const input = document.getElementById('search');
+  const list = document.getElementById('search-results');
+
+  input.addEventListener('input', function () {
+    const q = normalize(input.value);
+    if (!q) {
+      list.hidden = true;
+      list.innerHTML = '';
+      return;
+    }
+
+    const matches = FOODS.filter(function (f) { return normalize(f.name).includes(q); }).slice(0, 8);
+
+    if (matches.length === 0) {
+      list.innerHTML = '<li class="search-empty">아직 등록되지 않은 식품이에요.</li>';
+    } else {
+      list.innerHTML = matches.map(function (f) {
+        return '<li><a href="' + foodLink(f) + '">' + esc(f.name) +
+          '<span class="cat-label">' + esc(findCategory(f.cat).name) + '</span></a></li>';
+      }).join('');
+    }
+    list.hidden = false;
+  });
+
+  // 엔터를 누르면 첫 번째 결과로 이동해요
+  input.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    const first = list.querySelector('a');
+    if (first) window.location.href = first.getAttribute('href');
+  });
+
+  // 검색창 밖을 누르면 결과 목록을 닫아요
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.search-box')) list.hidden = true;
+  });
+}
+
+// ---------- 식품 상세 화면 ----------
+
+const STORAGE_INFO = {
+  room: {
+    label: '실온',
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="#9A5B13" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="#9A5B13" stroke-width="2" stroke-linecap="round"/></svg>'
+  },
+  fridge: {
+    label: '냉장',
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="#2A5598" stroke-width="2"/><line x1="6" y1="9" x2="18" y2="9" stroke="#2A5598" stroke-width="2"/><line x1="9" y1="12" x2="9" y2="16" stroke="#2A5598" stroke-width="2" stroke-linecap="round"/></svg>'
+  },
+  freezer: {
+    label: '냉동',
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" fill="none" stroke="#1F6A7A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  }
+};
+
+function initDetail() {
+  const main = document.getElementById('food-detail');
+  const id = main.dataset.foodId || new URLSearchParams(window.location.search).get('id');
+  // 미리 만들어 둔 음식 페이지면 화면은 그대로 두고 버튼과 사진만 연결해요
+  if (main.dataset.prerendered) {
+    const pre = findFood(id);
+    if (pre) { bindDetail(main, pre); loadPhotos(pre); }
+    return;
+  }
+  const food = id ? findFood(id) : null;
+
+  // 없는 식품이면 안내 화면
+  if (!food) {
+    main.innerHTML =
+      '<div class="empty-state"><h1>식품을 찾을 수 없어요</h1>' +
+      '<p>주소가 잘못되었거나 아직 등록되지 않은 식품이에요.</p>' +
+      '<a class="btn" href="index.html">홈으로 가기</a></div>';
+    return;
+  }
+
+  const cat = findCategory(food.cat);
+  document.title = food.name + ' 보관법 - 푸드텔러';
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', food.name + ' 보관법: ' + food.summary);
+
+  let html =
+    '<section class="detail-top">' +
+      '<nav class="breadcrumb" aria-label="위치"><a href="index.html">홈</a><span aria-hidden="true">›</span>' +
+      '<span>' + esc(cat.name) + '</span><span aria-hidden="true">›</span>' +
+      '<span class="current">' + esc(food.name) + '</span></nav>' +
+      '<h1>' + esc(food.name) + ' 보관법</h1>' +
+      '<p>' + esc(food.summary) + '</p>' +
+      (cat.korean ? '<div class="badges"><span class="badge korean">한국 식품</span></div>' : '') +
+    '</section>' +
+    '<section class="section photos-section" id="photos" hidden><h2>' + esc(food.name) + ' 사진</h2>' +
+      '<div class="photo-grid" id="photo-grid"></div>' +
+      '<p class="note photo-note">사진은 위키미디어 공용의 자유 이용 사진을 자동으로 불러와요. 음식과 다른 사진이 나올 수도 있어요.</p></section>';
+
+  // 보관 기간 (개봉 후 정보가 있는 식품만 버튼이 생겨요)
+  html += '<section class="section"><h2>보관 기간 한눈에</h2>';
+  if (food.opened) {
+    html += '<div class="tabs" role="tablist" aria-label="개봉 여부">' +
+      '<button type="button" class="tab" role="tab" data-state="storage" aria-selected="false">개봉 전</button>' +
+      '<button type="button" class="tab" role="tab" data-state="opened" aria-selected="true">개봉 후</button>' +
+      '</div>';
+  }
+  html += '<div id="storage-list" class="storage-list"></div>' +
+    '<p class="note">보관 기간은 일반적인 참고값이에요. 냉동 기간은 안전이 아니라 맛을 기준으로 한 값이에요.</p></section>';
+
+  // 보관 방법
+  html += '<section class="section"><h2>이렇게 보관하세요</h2><ol class="steps">' +
+    food.tips.map(function (t, i) {
+      return '<li><span class="num">' + (i + 1) + '</span><span>' + esc(t) + '</span></li>';
+    }).join('') + '</ol></section>';
+
+  // 버리는 신호
+  html += '<section class="section"><h2>이럴 땐 버리세요</h2><div class="danger">' +
+    '<div class="danger-head"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l8.5 15H1.5z" fill="none" stroke="#A3372A" stroke-width="2" stroke-linejoin="round"/><line x1="10" y1="8" x2="10" y2="11.5" stroke="#A3372A" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.3" r="1.1" fill="#A3372A"/></svg>이런 신호가 보이면 먹지 마세요</div>' +
+    '<ul>' + food.discard.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+    '<p class="note"><a href="guide-spoilage.html">상했는지 확인하는 법 자세히 보기 ›</a></p></section>';
+
+  // 배달·조리 음식 버리는 법
+  let extraSources = [];
+  if (typeof DISPOSAL_CATS !== 'undefined' && DISPOSAL_CATS.indexOf(food.cat) !== -1) {
+    const d = disposalTips(food);
+    const list = function (items) { return '<ul class="dispose-list">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; };
+    html += '<section class="section"><h2>배달 음식 버리는 법</h2>' +
+      '<div class="dispose"><h3><span class="dot food"></span>음식물 쓰레기</h3>' + list(d.food) + '</div>' +
+      '<div class="dispose"><h3><span class="dot general"></span>일반 쓰레기 (종량제 봉투)</h3>' + list(d.general) + '</div>' +
+      '<div class="dispose"><h3><span class="dot recycle"></span>용기·포장재</h3>' + list(d.containers) + '</div>' +
+      '<p class="note">음식물 쓰레기 기준은 시·군·구 조례로 정해져 조금씩 달라요. 헷갈리면 구청이나 "내 손안의 분리배출" 앱에서 확인하세요.</p></section>';
+    extraSources = ['waste', 'waste2'];
+  }
+
+  // 집밥 레시피 (자세한 레시피가 있으면 그걸 먼저 보여 줘요)
+  const detail = (typeof RECIPES_DETAIL !== 'undefined') ? RECIPES_DETAIL[food.name] : null;
+  const recipe = detail || ((typeof RECIPES !== 'undefined') ? RECIPES[food.name] : null);
+  const heatClassOf = function (h) { return /센불/.test(h) ? 'high' : /중불/.test(h) ? 'mid' : /약불/.test(h) ? 'low' : /오븐/.test(h) ? 'oven' : 'prep'; };
+  if (recipe) {
+    const steps = detail
+      ? detail.steps.map(function (st) { return { title: st[0], heat: st[1], text: st[2], refs: st[3] || [] }; })
+      : recipe.steps.map(function (st) { return { title: '', heat: st.heat, text: st.text, refs: [] }; });
+    const refLink = function (n) {
+      const src = detail.sources[n - 1];
+      return src ? '<a class="ref" href="' + esc(src[1]) + '" target="_blank" rel="noopener" title="' + esc(src[0]) + '">[' + n + ']</a>' : '';
+    };
+    html += '<section class="section recipe"><h2>집밥 레시피</h2>' +
+      '<div class="recipe-meta"><span>' + esc(recipe.serving) + '</span><span>' + esc(recipe.time) + '</span></div>' +
+      '<h3>재료</h3><ul class="ingredients">' + recipe.ingredients.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '<h3>만드는 법</h3><ol class="recipe-steps">' + steps.map(function (st, i) {
+        return '<li><span class="num">' + (i + 1) + '</span><div>' +
+          (st.title ? '<strong class="step-title">' + esc(st.title) + '</strong> ' : '') +
+          '<span class="heat ' + heatClassOf(st.heat) + '">' + esc(st.heat) + '</span>' +
+          '<p>' + esc(st.text) + (st.refs.length ? ' ' + st.refs.map(refLink).join('') : '') + '</p></div></li>';
+      }).join('') + '</ol>' +
+      (recipe.tip ? '<div class="recipe-tip"><strong>팁</strong> ' + esc(recipe.tip) + '</div>' : '') +
+      (detail
+        ? '<h3>참고한 레시피</h3><ol class="recipe-sources">' + detail.sources.map(function (s) { return '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>'; }).join('') + '</ol>' +
+          '<p class="note">위 레시피들을 비교해 푸드텔러가 쉽게 다시 정리했어요. 불 세기와 시간은 화구에 따라 조금씩 달라요.</p>'
+        : '<p class="note">여러 요리 사이트와 가정식 조리법을 참고해 푸드텔러가 쉽게 다시 정리했어요. 불 세기와 시간은 화구에 따라 조금씩 달라요. ' +
+          '<a href="https://www.10000recipe.com/recipe/list.html?q=' + encodeURIComponent(food.name.replace(/\s*\(.*?\)/g, '')) + '" target="_blank" rel="noopener">다른 레시피 더 보기 (만개의레시피) ›</a></p>') +
+      '</section>';
+  }
+
+  // 같은 분류의 다른 식품
+  const related = FOODS.filter(function (f) { return f.cat === food.cat && f.id !== food.id; }).slice(0, 6);
+  if (related.length) {
+    html += '<section class="section"><h2>' + esc(cat.name) + ' 다른 식품</h2><div class="related">' +
+      related.map(function (f) { return '<a href="' + foodLink(f) + '">' + esc(f.name) + '</a>'; }).join('') +
+      '</div></section>';
+  }
+
+  // 출처와 안내
+  html += '<section class="sources"><h2>참고 자료</h2><ul class="source-list">' +
+    food.sources.concat(extraSources).map(function (key) {
+      const s = SOURCES[key];
+      return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name) + '</a></li>';
+    }).join('') + '</ul>' +
+    '<p class="disclaimer">보관 기간은 일반적인 참고용 가이드입니다. 포장에 적힌 보관 방법과 날짜를 먼저 따르고, 냄새·색·상태가 이상하면 드시지 마세요.</p></section>';
+
+  main.innerHTML = html;
+  renderStorage(food, food.opened || food.storage);
+  bindDetail(main, food);
+  loadPhotos(food);
+}
+
+// 개봉 전/후 버튼을 연결해요
+function bindDetail(main, food) {
+  // 개봉 전/후 버튼
+  const tabs = main.querySelectorAll('.tab');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      renderStorage(food, food[tab.dataset.state]);
+    });
+  });
+}
+
+// 위키미디어 공용에서 사진 3장을 불러와요 (출처·라이선스 표시)
+// 1) 영어 검색어 + food  2) 영어 검색어  3) 한국어 이름 순서로 찾아서 3장을 채워요.
+const PHOTO_EXCLUDE = ' -drawing -illustration -diagram -logo -map -moth -larva -insect -Köhler';
+const PRODUCE_EXCLUDE = ' -flower -flowers -blossom -inflorescence -herbarium -specimen -bud -tree';
+function searchCommons(query) {
+  const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
+    '&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=' + encodeURIComponent(query + ' filetype:bitmap') +
+    '&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=480';
+  return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+    return pages.filter(function (p) {
+      const info = p.imageinfo && p.imageinfo[0];
+      return info && /jpeg|png|webp/.test(info.mime || '') && info.thumburl;
+    });
+  }).catch(function () { return []; });
+}
+// 위키미디어 파일 이름으로 사진 정보를 가져와요
+function commonsByTitles(titles) {
+  if (!titles.length) return Promise.resolve([]);
+  const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
+    '&titles=' + encodeURIComponent(titles.join('|')) + '&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=480';
+  return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    return titles.map(function (t) {
+      return pages.find(function (p) { return p.title.replace(/_/g, ' ') === t.replace(/_/g, ' '); });
+    }).filter(function (p) { return p && p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl; });
+  }).catch(function () { return []; });
+}
+// 위키데이터에 등록된 음식의 대표 사진 (요리 이름처럼 뜻이 분명한 음식만)
+const DISH_CATS = ['korean', 'chinese', 'western', 'japanese', 'southeast', 'indian', 'latin', 'dessert', 'kimchi', 'alcohol', 'jang', 'grain'];
+function wikidataPhoto(food) {
+  if (DISH_CATS.indexOf(food.cat) === -1) return Promise.resolve([]);
+  const name = food.name.replace(/\s*\(.*?\)\s*/g, '').trim();
+  const url = 'https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=ko&uselang=ko&type=item&limit=1&search=' + encodeURIComponent(name);
+  return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    const hit = data && data.search && data.search[0];
+    if (!hit || (hit.label || '').replace(/\s/g, '') !== name.replace(/\s/g, '')) return [];
+    return fetch('https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&property=P18&entity=' + hit.id)
+      .then(function (r) { return r.json(); })
+      .then(function (c) {
+        const claim = c && c.claims && c.claims.P18 && c.claims.P18[0];
+        const file = claim && claim.mainsnak && claim.mainsnak.datavalue && claim.mainsnak.datavalue.value;
+        return file ? commonsByTitles(['File:' + file]) : [];
+      });
+  }).catch(function () { return []; });
+}
+
+function loadPhotos(food) {
+  if (typeof photoTerm !== 'function') return;
+  const term = photoTerm(food.name);
+  if (!term) return;
+  const pinned = (typeof PHOTO_PINS !== 'undefined' && PHOTO_PINS[food.name]) || [];
+  const exclude = PHOTO_EXCLUDE + (['vegetable', 'fruit'].indexOf(food.cat) !== -1 ? PRODUCE_EXCLUDE : '');
+  const koName = food.name.replace(/\s*\(.*?\)\s*/g, '').trim();
+  const queries = [term + ' food' + exclude, term + exclude, koName];
+  const picks = [];
+  const seen = {};
+  const add = function (list) { list.forEach(function (p) { if (picks.length < 3 && !seen[p.title]) { seen[p.title] = 1; picks.push(p); } }); };
+  commonsByTitles(pinned).then(function (list) {
+    add(list);
+    // 확인해서 고정한 사진이 있으면 그 사진만 보여줘요 (엉뚱한 사진이 섞이지 않게)
+    if (list.length) { show(); return null; }
+    return picks.length >= 3 ? [] : wikidataPhoto(food);
+  }).then(function (list) { if (list === null) return; add(list); next(0); });
+  function next(i) {
+    if (picks.length >= 3 || i >= queries.length) return show();
+    searchCommons(queries[i]).then(function (list) { add(list); next(i + 1); });
+  }
+  function show() {
+    if (!picks.length) return;
+    const strip = function (h) { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim(); };
+    document.getElementById('photo-grid').innerHTML = picks.map(function (p) {
+      const info = p.imageinfo[0];
+      const meta = info.extmetadata || {};
+      const artist = strip(meta.Artist && meta.Artist.value) || '작성자 미상';
+      const license = strip(meta.LicenseShortName && meta.LicenseShortName.value) || '라이선스 확인';
+      return '<figure class="photo"><a href="' + esc(info.descriptionurl) + '" target="_blank" rel="noopener">' +
+        '<img src="' + esc(info.thumburl) + '" alt="' + esc(food.name) + ' 사진" loading="lazy"></a>' +
+        '<figcaption>' + esc(artist.slice(0, 40)) + ' · ' + esc(license) + '</figcaption></figure>';
+    }).join('');
+    document.getElementById('photos').hidden = false;
+  }
+}
+
+// 실온/냉장/냉동 카드를 그려요
+function renderStorage(food, values) {
+  document.getElementById('storage-list').innerHTML = ['room', 'fridge', 'freezer'].map(function (key) {
+    const info = STORAGE_INFO[key];
+    const isRec = food.recommend === key;
+    return '<div class="storage ' + key + (isRec ? ' recommend' : '') + '">' +
+      '<div class="icon">' + info.icon + '</div>' +
+      '<div><span class="label">' + info.label + (isRec ? ' · 추천' : '') + '</span>' +
+      '<span class="value">' + esc(values[key]) + '</span></div></div>';
+  }).join('');
+}
+
+// ---------- 어느 화면인지 보고 시작 ----------
+
+if (document.getElementById('food-detail')) {
+  initDetail();
+} else if (document.getElementById('cat-grid')) {
+  initHome();
+}
