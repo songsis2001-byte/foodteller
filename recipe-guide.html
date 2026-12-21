@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>집밥 레시피 · 재료 원가 계산기 | 푸드텔러</title>
+  <meta name="description" content="레시피를 고르면 재료가 자동으로 채워지는 재료 원가 계산기, 배달과 비교한 1인분 비용, 큰술·작은술·컵 계량과 불 세기 기본, 집밥 레시피 327가지를 모았어요.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="/icons/icon-a.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <meta name="theme-color" content="#1F6B5C">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="푸드텔러">
+  <meta property="og:title" content="집밥 레시피 · 재료 원가 계산기 | 푸드텔러">
+  <meta property="og:description" content="레시피를 고르면 재료가 자동으로 채워지는 재료 원가 계산기, 배달과 비교한 1인분 비용, 큰술·작은술·컵 계량과 불 세기 기본, 집밥 레시피 327가지를 모았어요.">
+  <meta property="og:url" content="https://foodeteller.com/recipe-guide">
+  <meta property="og:image" content="https://foodeteller.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://foodeteller.com/recipe-guide">
+  <link rel="stylesheet" href="/css/style.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8985796655358375"
+     crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://foodeteller.com/"}, {"@type": "ListItem", "position": 2, "name": "집밥 레시피", "item": "https://foodeteller.com/recipe-guide"}]}</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <a href="/index.html" class="logo">
+      <img class="logo-icon" src="/icons/icon-192.png" width="30" height="30" alt="">
+      <span class="logo-text">푸드텔러</span>
+    </a>
+  </header>
+
+  <main>
+    <article class="article">
+      <nav class="breadcrumb" aria-label="위치"><a href="/index.html">홈</a><span aria-hidden="true">›</span><span class="current">집밥 레시피</span></nav>
+      <h1>집밥 레시피 · 재료 원가 계산기</h1>
+      <p class="lead">집에서 해 먹으면 정말 아낄까요? 레시피를 하나 고르고 산 가격만 넣으면 한 끼 원가와 배달과의 차이를 바로 계산해 드려요. 계량과 불 세기처럼 레시피를 따라 할 때 헷갈리는 기본도 함께 정리했어요.</p>
+
+      <section class="tool-card" aria-labelledby="cc-title">
+        <h2 id="cc-title">재료 원가 계산기</h2>
+        <p class="tool-desc">레시피를 고르면 재료와 쓰는 양이 자동으로 채워져요. 마트에서 산 <strong>가격</strong>과 <strong>산 양</strong>만 넣으면 한 끼 원가가 나와요. 입력한 가격은 이 브라우저에 기억해 두어 다음 레시피에도 다시 채워져요.</p>
+        <div class="search-box tool-search">
+          <label for="cc-recipe" class="tool-label">레시피</label>
+          <div class="search-field"><input id="cc-recipe" type="search" placeholder="예: 김치찌개, ㅈㅇㅂㄲ" autocomplete="off"></div>
+          <ul id="cc-recipe-results" class="search-results" hidden></ul>
+        </div>
+        <p id="cc-link" class="tool-note"></p>
+        <div class="table-wrap">
+          <table class="cost-table">
+            <thead><tr><th>재료</th><th>쓰는 양</th><th>산 가격(원)</th><th>산 양</th><th>원가</th><th></th></tr></thead>
+            <tbody id="cc-rows"></tbody>
+          </table>
+        </div>
+        <button type="button" class="tool-btn ghost" id="cc-add">+ 재료 추가</button>
+        <div class="tool-row">
+          <div><label for="cc-serving" class="tool-label">몇 인분</label><input id="cc-serving" type="number" min="1" value="2" inputmode="numeric"></div>
+          <div><label for="cc-delivery" class="tool-label">배달 1인분 가격 (비교용, 선택)</label><input id="cc-delivery" type="number" min="0" step="100" placeholder="예: 9000" inputmode="numeric"></div>
+        </div>
+        <div id="cc-result" class="tool-result"></div>
+      </section>
+
+      <h2>1. 원가 계산, 이렇게 해요</h2>
+      <p>원가 계산의 원리는 간단해요. <strong>산 가격 × (쓴 양 ÷ 산 양)</strong>이에요. 예를 들어 두부 한 모(300g)를 2,000원에 샀고 찌개에 절반(150g)을 썼다면, 그 찌개에 들어간 두부 값은 1,000원이에요. 계산기는 g과 kg, ml와 L, 큰술·작은술·컵처럼 서로 바꿀 수 있는 단위를 알아서 맞춰 줘요. "개"나 "모"처럼 세는 단위는 산 양도 같은 단위로 넣어 주세요. 단위가 맞지 않으면 원가 칸에 "단위 확인"이라고 나와요.</p>
+      <p>소금, 후추, 식용유처럼 조금씩 쓰는 양념은 빈칸으로 두어도 괜찮아요. 한 번에 드는 돈이 아주 적어서 전체 원가에 큰 차이가 없어요. 대신 고기, 해산물, 치즈처럼 비싼 재료는 꼭 넣어야 실제와 비슷한 값이 나와요. 계산 결과의 "빈칸 ○개는 빠졌어요"라는 문구로 빠진 재료가 몇 개인지 확인할 수 있어요.</p>
+      <div class="box">
+        <p><strong>배달과 비교해 보세요.</strong> "배달 1인분 가격"에 자주 시키는 메뉴의 가격을 넣으면 집에서 만들 때 얼마를 아끼는지 퍼센트로 보여 줘요. 배달비와 최소 주문 금액까지 생각하면 실제 차이는 더 커질 때가 많아요.</p>
+      </div>
+
+      <h2>2. 계량 기준: 큰술·작은술·컵</h2>
+      <p>푸드텔러 레시피는 한국에서 많이 쓰는 계량 기준을 따라요.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">표기</th><th scope="col">양</th><th scope="col">집에 계량스푼이 없을 때</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1큰술</th><td>15ml</td><td>밥숟가락으로 수북하게 1술 정도</td></tr>
+            <tr><th scope="row">1작은술</th><td>5ml</td><td>큰술의 1/3, 찻숟가락 1술 정도</td></tr>
+            <tr><th scope="row">1컵</th><td>200ml</td><td>종이컵 하나에 가득 (미국 레시피의 1컵은 약 240ml라 달라요)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>가정용 밥숟가락은 계량스푼보다 작은 경우가 많아요. 그래서 밥숟가락으로 잴 때는 깎지 말고 살짝 수북하게 담으면 1큰술에 가까워져요. 간장, 액젓, 소금처럼 짠 양념은 레시피 양의 70~80%만 먼저 넣고 맛을 본 뒤 더하는 게 실패가 적어요. 싱거운 건 나중에 고칠 수 있지만 짠 건 되돌리기 어렵거든요.</p>
+
+      <h2>3. 불 세기 읽는 법</h2>
+      <ul>
+        <li><strong>센불:</strong> 불꽃이 냄비 바닥 전체에 닿는 세기예요. 물을 끓이거나 볶음 요리를 빠르게 할 때 써요.</li>
+        <li><strong>중불:</strong> 불꽃 끝이 냄비 바닥에 살짝 닿는 정도예요. 대부분의 볶기와 끓이기는 중불이 기본이에요.</li>
+        <li><strong>약불:</strong> 불꽃이 바닥에 닿지 않는 작은 불이에요. 오래 졸이거나 달걀말이처럼 타기 쉬운 요리에 써요.</li>
+      </ul>
+      <p>인덕션과 하이라이트는 단계 숫자가 제품마다 달라요. 보통 최대 단계의 70~100%를 센불, 50% 안팎을 중불, 30% 이하를 약불로 생각하면 돼요. 레시피의 시간은 화구에 따라 차이가 나니, 시간보다 "양파가 투명해질 때까지"처럼 재료의 상태를 보고 다음 단계로 넘어가세요.</p>
+
+      <h2>4. 장보기 비용을 줄이는 꿀팁</h2>
+      <ol>
+        <li><strong>재료가 겹치는 메뉴로 일주일 짜기:</strong> 돼지고기 한 팩을 사면 김치찌개, 제육볶음, 고추장찌개에 나눠 쓸 수 있어요. 대파·양파·두부처럼 여러 요리에 들어가는 재료가 겹치게 메뉴를 고르면 버리는 재료가 줄어요.</li>
+        <li><strong>남는 재료는 바로 소분 냉동:</strong> 대파는 송송 썰어, 다진 마늘은 얇게 펴서, 고기는 한 번 쓸 양씩 얼려 두세요. 각 재료의 보관법은 <a href="/storage-guide.html">보관 기간 한눈에</a>에서 찾을 수 있어요.</li>
+        <li><strong>단위 가격 비교하기:</strong> 마트 가격표에 적힌 "100g당 가격"을 보면 큰 묶음이 정말 싼지 알 수 있어요. 다만 다 못 먹고 버리면 오히려 손해라서, 1~2인 가구는 작은 포장이 더 싼 경우도 많아요.</li>
+        <li><strong>냉장고 털기 날 정하기:</strong> 일주일에 한 번은 새로 장을 보지 않고 남은 재료로 볶음밥, 찌개, 전을 만들어 보세요. 원가 계산기로 계산해 보면 이런 날의 한 끼 원가가 가장 낮아요.</li>
+      </ol>
+
+      <h2>5. 만들고 남은 집밥 보관하기</h2>
+      <p>찌개나 볶음을 2인분 넘게 만들었다면, 먹기 전에 먹을 만큼 먼저 덜어 두고 나머지는 바로 식혀 보관하세요. 숟가락을 댄 냄비째 보관하면 침 속 세균 때문에 더 빨리 상해요. 국과 찌개는 냉장 3~4일, 냉동 2~3개월 정도가 기준이에요. 냉동할 때는 한 번 먹을 양씩 지퍼백에 담아 납작하게 얼리면 꺼내 데우기 편해요. 두부, 감자, 무처럼 물이 많은 재료는 얼면 식감이 푸석해지니, 냉동할 찌개는 이 재료를 건져 내거나 덜 넣고 끓이는 것도 방법이에요.</p>
+      <p>볶음 요리는 식으면서 기름이 굳으니 데울 때 물을 한두 숟가락 넣고 프라이팬에서 다시 볶으면 갓 만든 맛에 가까워져요. 튀김은 전자레인지보다 에어프라이어나 오븐에 데워야 눅눅해지지 않아요. 음식마다 정확한 기간은 각 음식 페이지와 계산기에서 확인할 수 있어요.</p>
+
+      <h2>6. 푸드텔러 레시피는 이렇게 만들어요</h2>
+      <p>자세한 레시피(8가지: 김치찌개, 된장찌개, 제육볶음, 불고기, 김치볶음밥, 계란말이, 미역국, 토마토 파스타)는 만개의레시피 같은 요리 사이트와 여러 가정식 레시피를 비교해, 재료 양과 불 세기, 시간을 처음 요리하는 사람도 따라 할 수 있게 다시 정리했어요. 단계마다 참고한 출처 번호를 달아 두었어요. 나머지 요리는 기본 재료와 순서를 간단히 정리한 레시피예요. 레시피가 있는 음식 페이지에서는 보관법과 남은 음식 버리는 법도 함께 볼 수 있어요.</p>
+
+      <h2>레시피가 있는 음식 전체 (327가지)</h2>
+      <h3>달걀·유제품 (6)</h3>
+      <div class="chips"><a class="chip" href="/food/d10.html">달걀찜</a><a class="chip" href="/food/d12.html">지단</a><a class="chip" href="/food/d13.html">스크램블에그</a><a class="chip" href="/food/d15.html">프리타타</a><a class="chip" href="/food/d16.html">에그 샐러드</a><a class="chip" href="/food/d105.html">연두부 계란찜</a></div>
+      <h3>김치·반찬 (4)</h3>
+      <div class="chips"><a class="chip" href="/food/kimchi.html">배추김치</a><a class="chip" href="/food/kkakdugi.html">깍두기</a><a class="chip" href="/food/namul.html">나물무침</a><a class="chip" href="/food/anchovy-stirfry.html">멸치볶음</a></div>
+      <h3>한식 (79)</h3>
+      <div class="chips"><a class="chip" href="/food/bulgogi.html">불고기</a><a class="chip" href="/food/jeyuk.html">제육볶음</a><a class="chip" href="/food/galbijjim.html">갈비찜</a><a class="chip" href="/food/samgyeopsal.html">구운 삼겹살</a><a class="chip" href="/food/japchae.html">잡채</a><a class="chip" href="/food/gimbap.html">김밥</a><a class="chip" href="/food/bibimbap.html">비빔밥</a><a class="chip" href="/food/kimchi-jjigae.html">김치찌개</a><a class="chip" href="/food/doenjang-jjigae.html">된장찌개</a><a class="chip" href="/food/miyeokguk.html">미역국</a><a class="chip" href="/food/samgyetang.html">삼계탕</a><a class="chip" href="/food/galbitang.html">갈비탕</a><a class="chip" href="/food/sundubu.html">순두부찌개</a><a class="chip" href="/food/budae-jjigae.html">부대찌개</a><a class="chip" href="/food/tteokguk.html">떡국</a><a class="chip" href="/food/jeon.html">전 (부침개)</a><a class="chip" href="/food/gyeranmari.html">계란말이</a><a class="chip" href="/food/gamja-jorim.html">감자조림</a><a class="chip" href="/food/jangjorim.html">장조림</a><a class="chip" href="/food/ojingeo-bokkeum.html">오징어볶음</a><a class="chip" href="/food/dakbokkeumtang.html">닭볶음탕</a><a class="chip" href="/food/sundae.html">순대</a><a class="chip" href="/food/kimchi-bokkeumbap.html">김치볶음밥</a><a class="chip" href="/food/naengmyeon.html">냉면</a><a class="chip" href="/food/bossam.html">보쌈</a><a class="chip" href="/food/la-galbi.html">LA갈비 (구운 것)</a><a class="chip" href="/food/dakgalbi.html">닭갈비</a><a class="chip" href="/food/suyuk.html">수육</a><a class="chip" href="/food/agujjim.html">아귀찜</a><a class="chip" href="/food/haemuljjim.html">해물찜</a><a class="chip" href="/food/jjimdak.html">찜닭</a><a class="chip" href="/food/tteokgalbi.html">떡갈비</a><a class="chip" href="/food/donggeurangttaeng.html">동그랑땡</a><a class="chip" href="/food/gopchang.html">곱창볶음</a><a class="chip" href="/food/osam-bulgogi.html">오삼불고기</a><a class="chip" href="/food/nakji-bokkeum.html">낙지볶음</a><a class="chip" href="/food/jukkumi.html">쭈꾸미볶음</a><a class="chip" href="/food/godeungeo-jorim.html">고등어조림</a><a class="chip" href="/food/galchi-jorim.html">갈치조림</a><a class="chip" href="/food/kodari-jorim.html">코다리조림</a><a class="chip" href="/food/dubu-jorim.html">두부조림</a><a class="chip" href="/food/eomuk-bokkeum.html">어묵볶음</a><a class="chip" href="/food/jinmichae.html">진미채볶음</a><a class="chip" href="/food/sigeumchi-namul.html">시금치나물</a><a class="chip" href="/food/kongnamul-muchim.html">콩나물무침</a><a class="chip" href="/food/pajeon.html">파전</a><a class="chip" href="/food/kimchijeon.html">김치전</a><a class="chip" href="/food/ramyeon-bokki.html">라볶이</a><a class="chip" href="/food/yakbap.html">약밥</a><a class="chip" href="/food/gamjatang.html">감자탕</a><a class="chip" href="/food/ppyeo-haejangguk.html">뼈해장국</a><a class="chip" href="/food/sundaeguk.html">순대국</a><a class="chip" href="/food/seolleongtang.html">설렁탕</a><a class="chip" href="/food/gomtang.html">곰탕</a><a class="chip" href="/food/yukgaejang.html">육개장</a><a class="chip" href="/food/haejangguk.html">해장국</a><a class="chip" href="/food/chueotang.html">추어탕</a><a class="chip" href="/food/dongtae-jjigae.html">동태찌개</a><a class="chip" href="/food/cheonggukjang.html">청국장</a><a class="chip" href="/food/kongnamul-gukbap.html">콩나물국밥</a><a class="chip" href="/food/sikhye.html">식혜</a><a class="chip" href="/food/sujeonggwa.html">수정과</a><a class="chip" href="/food/kalguksu.html">칼국수</a><a class="chip" href="/food/sujebi.html">수제비</a><a class="chip" href="/food/janchi-guksu.html">잔치국수</a><a class="chip" href="/food/bibim-guksu.html">비빔국수</a><a class="chip" href="/food/jjolmyeon.html">쫄면</a><a class="chip" href="/food/kongguksu.html">콩국수</a><a class="chip" href="/food/gimmari.html">김말이</a><a class="chip" href="/food/bunsik-twigim.html">분식 튀김</a><a class="chip" href="/food/dakgangjeong.html">닭강정</a><a class="chip" href="/food/hotteok.html">호떡</a><a class="chip" href="/food/bungeoppang.html">붕어빵</a><a class="chip" href="/food/hoedeopbap.html">회덮밥</a><a class="chip" href="/food/jeyuk-deopbap.html">제육덮밥</a><a class="chip" href="/food/omurice.html">오므라이스</a><a class="chip" href="/food/yukhoe.html">육회</a><a class="chip" href="/food/mulhoe.html">물회</a><a class="chip" href="/food/sannakji.html">산낙지</a></div>
+      <h3>중식 (105)</h3>
+      <div class="chips"><a class="chip" href="/food/jjamppong.html">짬뽕</a><a class="chip" href="/food/tangsuyuk.html">탕수육</a><a class="chip" href="/food/fried-rice.html">볶음밥</a><a class="chip" href="/food/mapa-tofu.html">마파두부</a><a class="chip" href="/food/kkanpunggi.html">깐풍기</a><a class="chip" href="/food/yangjangpi.html">양장피</a><a class="chip" href="/food/gochu-japchae.html">고추잡채</a><a class="chip" href="/food/gunmandu.html">군만두</a><a class="chip" href="/food/yuringi.html">유린기</a><a class="chip" href="/food/malatang.html">마라탕</a><a class="chip" href="/food/kkwobarou.html">꿔바로우</a><a class="chip" href="/food/palbochae.html">팔보채</a><a class="chip" href="/food/nanjawanseu.html">난자완스</a><a class="chip" href="/food/yusanseul.html">유산슬</a><a class="chip" href="/food/dongpayuk.html">동파육</a><a class="chip" href="/food/masang-gwo.html">마라샹궈</a><a class="chip" href="/food/tomato-egg.html">토마토달걀볶음</a><a class="chip" href="/food/jisanseon.html">지삼선</a><a class="chip" href="/food/yangkkochi.html">양꼬치</a><a class="chip" href="/food/dimsum.html">딤섬 (샤오룽바오)</a><a class="chip" href="/food/kkansyo-saeu.html">깐쇼새우</a><a class="chip" href="/food/cream-saeu.html">크림새우</a><a class="chip" href="/food/lajogi.html">라조기</a><a class="chip" href="/food/chunkwon.html">춘권</a><a class="chip" href="/food/jjajang-bap.html">짜장밥</a><a class="chip" href="/food/japchae-bap.html">잡채밥</a><a class="chip" href="/food/ulmyeon.html">울면</a><a class="chip" href="/food/ganjjajang.html">간짜장</a><a class="chip" href="/food/huoguo.html">훠궈</a><a class="chip" href="/food/cn1.html">짜장면</a><a class="chip" href="/food/cn2.html">쟁반짜장</a><a class="chip" href="/food/cn3.html">삼선짜장</a><a class="chip" href="/food/cn4.html">유니짜장</a><a class="chip" href="/food/cn5.html">사천짜장</a><a class="chip" href="/food/cn6.html">삼선짬뽕</a><a class="chip" href="/food/cn7.html">굴짬뽕</a><a class="chip" href="/food/cn8.html">백짬뽕</a><a class="chip" href="/food/cn9.html">차돌짬뽕</a><a class="chip" href="/food/cn10.html">기스면</a><a class="chip" href="/food/cn11.html">중국냉면</a><a class="chip" href="/food/cn12.html">우육면</a><a class="chip" href="/food/cn13.html">탄탄면</a><a class="chip" href="/food/cn14.html">도삭면</a><a class="chip" href="/food/cn15.html">뱡뱡면</a><a class="chip" href="/food/cn16.html">량피</a><a class="chip" href="/food/cn17.html">초우면 (볶음면)</a><a class="chip" href="/food/cn18.html">마라 비빔면</a><a class="chip" href="/food/cn19.html">짬뽕밥</a><a class="chip" href="/food/cn20.html">마파두부밥</a><a class="chip" href="/food/cn21.html">잡탕밥</a><a class="chip" href="/food/cn22.html">고추잡채밥</a><a class="chip" href="/food/cn23.html">유산슬밥</a><a class="chip" href="/food/cn24.html">송이덮밥</a><a class="chip" href="/food/cn25.html">새우볶음밥</a><a class="chip" href="/food/cn26.html">게살볶음밥</a><a class="chip" href="/food/cn27.html">XO볶음밥</a><a class="chip" href="/food/cn28.html">양주볶음밥</a><a class="chip" href="/food/cn29.html">칠리새우</a><a class="chip" href="/food/cn30.html">멘보샤</a><a class="chip" href="/food/cn31.html">깐풍새우</a><a class="chip" href="/food/cn32.html">깐풍육</a><a class="chip" href="/food/cn33.html">탕수기</a><a class="chip" href="/food/cn34.html">찹쌀탕수육</a><a class="chip" href="/food/cn35.html">군만두 (중식)</a><a class="chip" href="/food/cn36.html">튀김만두</a><a class="chip" href="/food/cn37.html">꽃빵 튀김</a><a class="chip" href="/food/cn38.html">빠스 (맛탕)</a><a class="chip" href="/food/cn39.html">짜춘권</a><a class="chip" href="/food/cn40.html">오향장육</a><a class="chip" href="/food/cn41.html">궁보계정</a><a class="chip" href="/food/cn42.html">어향가지</a><a class="chip" href="/food/cn43.html">어향육슬</a><a class="chip" href="/food/cn44.html">회과육</a><a class="chip" href="/food/cn45.html">경장육슬</a><a class="chip" href="/food/cn46.html">부추잡채</a><a class="chip" href="/food/cn47.html">가지볶음 (중식)</a><a class="chip" href="/food/cn48.html">청경채볶음</a><a class="chip" href="/food/cn49.html">마늘종볶음 (중식)</a><a class="chip" href="/food/cn50.html">해파리냉채</a><a class="chip" href="/food/cn51.html">오징어 냉채</a><a class="chip" href="/food/cn52.html">전가복</a><a class="chip" href="/food/cn53.html">해삼주스</a><a class="chip" href="/food/cn54.html">류산슬</a><a class="chip" href="/food/cn55.html">라조육</a><a class="chip" href="/food/cn56.html">마라롱샤</a><a class="chip" href="/food/cn57.html">북경오리</a><a class="chip" href="/food/cn58.html">깐소육</a><a class="chip" href="/food/cn59.html">물만두</a><a class="chip" href="/food/cn60.html">찐만두 (중식)</a><a class="chip" href="/food/cn61.html">교자</a><a class="chip" href="/food/cn62.html">하가우 (새우딤섬)</a><a class="chip" href="/food/cn63.html">샤오마이</a><a class="chip" href="/food/cn64.html">차슈바오</a><a class="chip" href="/food/cn65.html">꽃빵</a><a class="chip" href="/food/cn66.html">월병</a><a class="chip" href="/food/cn67.html">공갈빵</a><a class="chip" href="/food/cn68.html">산라탕</a><a class="chip" href="/food/cn69.html">계란탕</a><a class="chip" href="/food/cn70.html">옥수수 스프 (중식)</a><a class="chip" href="/food/cn71.html">완탕</a><a class="chip" href="/food/cn72.html">훈툰</a><a class="chip" href="/food/cn73.html">마라탕 국물</a><a class="chip" href="/food/cn74.html">양고기 탕</a><a class="chip" href="/food/cn75.html">우육탕</a><a class="chip" href="/food/cn76.html">중식 누룽지탕</a></div>
+      <h3>양식 (42)</h3>
+      <div class="chips"><a class="chip" href="/food/tomato-pasta.html">토마토 파스타</a><a class="chip" href="/food/cream-pasta.html">크림 파스타</a><a class="chip" href="/food/steak.html">구운 스테이크</a><a class="chip" href="/food/hamburger.html">햄버거</a><a class="chip" href="/food/sandwich.html">샌드위치</a><a class="chip" href="/food/green-salad.html">샐러드</a><a class="chip" href="/food/risotto.html">리조또</a><a class="chip" href="/food/lasagna.html">라자냐</a><a class="chip" href="/food/cream-soup.html">크림수프</a><a class="chip" href="/food/french-fries.html">감자튀김</a><a class="chip" href="/food/omelet.html">오믈렛</a><a class="chip" href="/food/hotdog.html">핫도그 (소시지)</a><a class="chip" href="/food/carbonara.html">까르보나라</a><a class="chip" href="/food/aglio-olio.html">알리오 올리오</a><a class="chip" href="/food/bolognese.html">볼로네제 파스타</a><a class="chip" href="/food/mac-and-cheese.html">맥앤치즈</a><a class="chip" href="/food/gnocchi.html">뇨키</a><a class="chip" href="/food/gambas.html">감바스</a><a class="chip" href="/food/ratatouille.html">라따뚜이</a><a class="chip" href="/food/meatball.html">미트볼</a><a class="chip" href="/food/bbq-ribs.html">바비큐 립</a><a class="chip" href="/food/pulled-pork.html">풀드포크</a><a class="chip" href="/food/hamburg-steak.html">함박스테이크</a><a class="chip" href="/food/gratin.html">그라탕</a><a class="chip" href="/food/french-toast.html">프렌치토스트</a><a class="chip" href="/food/pancake.html">팬케이크</a><a class="chip" href="/food/waffle.html">와플</a><a class="chip" href="/food/eggs-benedict.html">에그 베네딕트</a><a class="chip" href="/food/quiche.html">키쉬</a><a class="chip" href="/food/caesar-salad.html">시저 샐러드 (닭가슴살)</a><a class="chip" href="/food/potato-salad.html">감자 샐러드</a><a class="chip" href="/food/coleslaw.html">코울슬로</a><a class="chip" href="/food/beef-stew.html">비프 스튜</a><a class="chip" href="/food/boeuf-bourguignon.html">뵈프 부르기뇽</a><a class="chip" href="/food/clam-chowder.html">클램 차우더</a><a class="chip" href="/food/minestrone.html">미네스트로네</a><a class="chip" href="/food/goulash.html">굴라시</a><a class="chip" href="/food/chicken-pot-pie.html">치킨 팟파이</a><a class="chip" href="/food/schnitzel.html">슈니첼</a><a class="chip" href="/food/fish-and-chips.html">피시 앤 칩스</a><a class="chip" href="/food/fried-chicken-tenders.html">치킨 텐더</a><a class="chip" href="/food/paella.html">파에야</a></div>
+      <h3>일식 (29)</h3>
+      <div class="chips"><a class="chip" href="/food/sushi.html">초밥</a><a class="chip" href="/food/salmon-sashimi.html">연어회</a><a class="chip" href="/food/tonkatsu.html">돈가스</a><a class="chip" href="/food/udon.html">우동</a><a class="chip" href="/food/ramen.html">라멘</a><a class="chip" href="/food/gyudon.html">규동</a><a class="chip" href="/food/oyakodon.html">오야코동</a><a class="chip" href="/food/karaage.html">가라아게</a><a class="chip" href="/food/okonomiyaki.html">오코노미야키</a><a class="chip" href="/food/takoyaki.html">타코야키</a><a class="chip" href="/food/miso-soup.html">미소시루</a><a class="chip" href="/food/curry-rice.html">카레라이스</a><a class="chip" href="/food/katsudon.html">가츠동</a><a class="chip" href="/food/tendon.html">텐동</a><a class="chip" href="/food/onigiri.html">오니기리 (주먹밥)</a><a class="chip" href="/food/inari.html">유부초밥</a><a class="chip" href="/food/unadon.html">장어덮밥</a><a class="chip" href="/food/soba.html">소바</a><a class="chip" href="/food/yakisoba.html">야키소바</a><a class="chip" href="/food/yakitori.html">야키토리</a><a class="chip" href="/food/teriyaki-chicken.html">데리야키 치킨</a><a class="chip" href="/food/chawanmushi.html">차완무시</a><a class="chip" href="/food/sukiyaki.html">스키야키</a><a class="chip" href="/food/shabushabu.html">샤브샤브</a><a class="chip" href="/food/oden.html">오뎅탕</a><a class="chip" href="/food/korokke.html">고로케</a><a class="chip" href="/food/ebi-fry.html">에비후라이</a><a class="chip" href="/food/chicken-nanban.html">치킨 난반</a><a class="chip" href="/food/tempura.html">튀김 (덴푸라)</a></div>
+      <h3>동남아 요리 (18)</h3>
+      <div class="chips"><a class="chip" href="/food/pad-thai.html">팟타이</a><a class="chip" href="/food/pho.html">쌀국수 (퍼)</a><a class="chip" href="/food/bun-cha.html">분짜</a><a class="chip" href="/food/mi-goreng.html">미고렝</a><a class="chip" href="/food/laksa.html">락사</a><a class="chip" href="/food/bun-bo-hue.html">분보후에</a><a class="chip" href="/food/tom-yum.html">똠얌꿍</a><a class="chip" href="/food/green-curry.html">그린 커리</a><a class="chip" href="/food/massaman.html">마사만 커리</a><a class="chip" href="/food/khao-pad.html">카오팟 (태국 볶음밥)</a><a class="chip" href="/food/pad-kaprao.html">팟카파오 덮밥</a><a class="chip" href="/food/nasi-goreng.html">나시고렝</a><a class="chip" href="/food/khao-man-gai.html">카오만가이</a><a class="chip" href="/food/banh-mi.html">반미</a><a class="chip" href="/food/satay.html">사테</a><a class="chip" href="/food/banh-xeo.html">반쎄오</a><a class="chip" href="/food/goi-cuon.html">월남쌈</a><a class="chip" href="/food/som-tam.html">쏨땀 (파파야 샐러드)</a></div>
+      <h3>인도·중동 요리 (14)</h3>
+      <div class="chips"><a class="chip" href="/food/butter-chicken.html">버터 치킨</a><a class="chip" href="/food/tikka-masala.html">치킨 티카 마살라</a><a class="chip" href="/food/dal.html">달 (렌틸 커리)</a><a class="chip" href="/food/palak-paneer.html">팔락 파니르</a><a class="chip" href="/food/tagine.html">타진</a><a class="chip" href="/food/biryani.html">비리야니</a><a class="chip" href="/food/tandoori-chicken.html">탄두리 치킨</a><a class="chip" href="/food/doner-kebab.html">케밥 (도네르)</a><a class="chip" href="/food/shawarma.html">샤와르마</a><a class="chip" href="/food/couscous.html">쿠스쿠스</a><a class="chip" href="/food/hummus.html">후무스</a><a class="chip" href="/food/samosa.html">사모사</a><a class="chip" href="/food/falafel.html">팔라펠</a><a class="chip" href="/food/naan.html">난 (인도 빵)</a></div>
+      <h3>중남미 요리 (12)</h3>
+      <div class="chips"><a class="chip" href="/food/taco.html">타코</a><a class="chip" href="/food/burrito.html">부리토</a><a class="chip" href="/food/quesadilla.html">퀘사디아</a><a class="chip" href="/food/enchilada.html">엔칠라다</a><a class="chip" href="/food/nachos.html">나초 (토핑 올린 것)</a><a class="chip" href="/food/churrasco.html">슈하스코</a><a class="chip" href="/food/arepa.html">아레파</a><a class="chip" href="/food/guacamole.html">과카몰레</a><a class="chip" href="/food/chili-con-carne.html">칠리 콘 카르네</a><a class="chip" href="/food/feijoada.html">페이조아다</a><a class="chip" href="/food/empanada.html">엠파나다</a><a class="chip" href="/food/ceviche.html">세비체</a></div>
+      <h3>디저트·빵 (18)</h3>
+      <div class="chips"><a class="chip" href="/food/cream-cake.html">생크림 케이크</a><a class="chip" href="/food/cheesecake.html">치즈케이크</a><a class="chip" href="/food/tiramisu.html">티라미수</a><a class="chip" href="/food/cream-puff.html">슈크림</a><a class="chip" href="/food/egg-tart.html">에그타르트</a><a class="chip" href="/food/pudding.html">푸딩</a><a class="chip" href="/food/macaron.html">마카롱</a><a class="chip" href="/food/croissant.html">크로와상</a><a class="chip" href="/food/bagel.html">베이글</a><a class="chip" href="/food/donut.html">도넛</a><a class="chip" href="/food/muffin.html">머핀</a><a class="chip" href="/food/cookie.html">쿠키</a><a class="chip" href="/food/brownie.html">브라우니</a><a class="chip" href="/food/injeolmi.html">인절미 (떡)</a><a class="chip" href="/food/yakgwa.html">약과</a><a class="chip" href="/food/apple-pie.html">애플파이</a><a class="chip" href="/food/pumpkin-pie.html">호박파이</a><a class="chip" href="/food/ice-cream.html">아이스크림</a></div>
+
+      <h2>자주 묻는 질문</h2>
+      <h3>입력한 가격은 어디에 저장되나요?</h3>
+      <p>지금 쓰는 브라우저에만 저장돼요. 같은 재료 이름이 나오면 지난번에 넣은 가격과 양이 자동으로 채워져요. 서버로는 보내지 않아요.</p>
+      <h3>재료 이름이 이상하게 들어가요.</h3>
+      <p>레시피의 재료 문구에서 이름과 양을 자동으로 나눠서 넣기 때문에 가끔 어색할 수 있어요. 칸을 눌러 직접 고치면 돼요. 필요 없는 재료는 ✕로 지우고, 빠진 재료는 "+ 재료 추가"로 넣으세요.</p>
+      <div class="article-nav">
+        <a class="info-card" href="/storage-guide.html"><div><strong>보관 기간 한눈에</strong><span>보관 기한 계산기와 냉장·냉동 기본 원칙</span></div></a>
+        <a class="info-card" href="/disposal-guide.html"><div><strong>배달 음식 버리는 법</strong><span>어디에 버릴지 바로 찾는 분리배출 검색</span></div></a>
+      </div>
+
+      <div class="refs">
+        <h2>참고 자료</h2>
+        <ul>
+          <li><a href="https://www.10000recipe.com" target="_blank" rel="noopener">만개의레시피</a></li>
+          <li><a href="https://www.mfds.go.kr" target="_blank" rel="noopener">식품의약품안전처</a></li>
+        </ul>
+      </div>
+
+    </article>
+</main>
+
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <span class="footer-name">푸드텔러</span>
+    <p class="footer-links"><a href="/about.html">소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/contact.html">문의하기</a></p>
+    <p>보관 기간은 일반적인 참고용 가이드입니다. 포장에 적힌 보관 방법과 날짜를 먼저 따르고, 냄새·색·상태가 이상하면 드시지 마세요.</p>
+  </div>
+</footer>
+<script src="/js/foods.js"></script>
+<script src="/js/recipes.js"></script>
+<script src="/js/recipes-detail.js"></script>
+<script src="/js/tools.js"></script>
+</body>
+</html>

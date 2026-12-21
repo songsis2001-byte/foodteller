@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>음식 보관 기간 한눈에 · 보관 기한 계산기 | 푸드텔러</title>
+  <meta name="description" content="음식 이름과 넣은 날짜만 고르면 언제까지 먹으면 좋은지 알려 주는 보관 기한 계산기, 냉장 5℃·냉동 영하 18℃·실온 2시간 규칙과 냉동·해동 꿀팁을 정리했어요.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="/icons/icon-a.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <meta name="theme-color" content="#1F6B5C">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="푸드텔러">
+  <meta property="og:title" content="음식 보관 기간 한눈에 · 보관 기한 계산기 | 푸드텔러">
+  <meta property="og:description" content="음식 이름과 넣은 날짜만 고르면 언제까지 먹으면 좋은지 알려 주는 보관 기한 계산기, 냉장 5℃·냉동 영하 18℃·실온 2시간 규칙과 냉동·해동 꿀팁을 정리했어요.">
+  <meta property="og:url" content="https://foodeteller.com/storage-guide">
+  <meta property="og:image" content="https://foodeteller.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://foodeteller.com/storage-guide">
+  <link rel="stylesheet" href="/css/style.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8985796655358375"
+     crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://foodeteller.com/"}, {"@type": "ListItem", "position": 2, "name": "보관 기간 한눈에", "item": "https://foodeteller.com/storage-guide"}]}</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <a href="/index.html" class="logo">
+      <img class="logo-icon" src="/icons/icon-192.png" width="30" height="30" alt="">
+      <span class="logo-text">푸드텔러</span>
+    </a>
+  </header>
+
+  <main>
+    <article class="article">
+      <nav class="breadcrumb" aria-label="위치"><a href="/index.html">홈</a><span aria-hidden="true">›</span><span class="current">보관 기간 한눈에</span></nav>
+      <h1>음식 보관 기간 한눈에 · 보관 기한 계산기</h1>
+      <p class="lead">냉장고에 넣어 둔 음식, 언제까지 먹어도 될까요? 아래 계산기에 음식과 넣은 날짜만 고르면 날짜로 바로 알려 드려요. 이어서 보관 기간 숫자를 읽는 법, 꼭 지켜야 할 온도, 냉동과 해동을 잘하는 요령까지 정리했어요.</p>
+
+      <section class="tool-card" aria-labelledby="st-title">
+        <h2 id="st-title">보관 기한 계산기</h2>
+        <p class="tool-desc">음식 이름을 검색하고 넣은 날짜를 고르면 언제까지 먹으면 좋은지 날짜로 알려 드려요. 초성으로도 찾을 수 있어요 (예: ㄷㅈㄱㄱ → 돼지고기).</p>
+        <div class="tool-row">
+          <div class="search-box tool-search">
+            <label for="st-food" class="tool-label">음식</label>
+            <div class="search-field"><input id="st-food" type="search" placeholder="예: 돼지고기, ㄱㅊㅉㄱ" autocomplete="off"></div>
+            <ul id="st-food-results" class="search-results" hidden></ul>
+          </div>
+          <div class="tool-date">
+            <label for="st-date" class="tool-label">넣은 날짜</label>
+            <input id="st-date" type="date">
+          </div>
+        </div>
+        <div id="st-modes" class="seg-group" hidden></div>
+        <div id="st-result" class="tool-result" hidden></div>
+        <h3>내 냉장고 메모</h3>
+        <p class="tool-desc">추가한 음식은 이 브라우저에만 저장돼요. 기한이 가까운 순서로 보여 드려요.</p>
+        <div id="st-memo"></div>
+      </section>
+
+      <h2>1. 보관 기간 숫자, 이렇게 읽어요</h2>
+      <p>푸드텔러의 음식 페이지에는 실온·냉장·냉동 세 칸에 보관 기간이 적혀 있어요. 이 숫자는 미국 농무부(USDA)와 FoodSafety.gov의 냉장·냉동 보관표, 식품의약품안전처의 안내를 바탕으로 한 <strong>일반적인 참고값</strong>이에요. 같은 돼지고기라도 산 날 이미 며칠이 지났는지, 냉장고 온도가 몇 도인지, 몇 번이나 꺼냈다 넣었는지에 따라 실제로 버틸 수 있는 시간은 달라져요.</p>
+      <p>그래서 숫자는 "이 날까지는 무조건 안전하다"가 아니라 "이 기간 안에 먹는 것을 목표로 하라"는 뜻으로 읽어 주세요. 포장에 소비기한이 적힌 식품은 <strong>포장 날짜가 먼저</strong>예요. 날짜 안이라도 냄새·색·끈적임이 이상하면 먹지 마세요. 포장 날짜 읽는 법은 <a href="/guide-dates.html">유통기한·소비기한·품질유지기한</a> 글에 정리해 두었어요.</p>
+      <div class="box">
+        <p><strong>냉동 기간은 "맛" 기준이에요.</strong> 영하 18℃ 이하에서 꽁꽁 언 음식은 세균이 자라지 못해서 안전 면에서는 오래 둘 수 있어요. 하지만 시간이 지나면 수분이 빠지고 냄새가 배어 맛이 떨어지죠. 냉동 칸에 적힌 "2~3개월" 같은 숫자는 맛있게 먹을 수 있는 기간이라고 생각하면 돼요.</p>
+      </div>
+
+      <h2>2. 꼭 기억할 온도 세 가지</h2>
+      <ul>
+        <li><strong>냉장실 5℃ 이하:</strong> 식약처가 안내하는 냉장 온도예요. 문을 자주 열면 금방 올라가니 문 쪽 선반보다 안쪽이 더 차가워요.</li>
+        <li><strong>냉동실 영하 18℃ 이하:</strong> 이 온도에서는 세균이 자라지 않아요. 다만 얼린다고 세균이 죽는 건 아니라서 녹이면 다시 자랄 수 있어요.</li>
+        <li><strong>4~60℃는 위험 구간:</strong> USDA는 이 온도 사이를 "위험 구간"이라고 불러요. 세균이 가장 빨리 늘어나는 온도라서, 조리한 음식이 이 구간에 오래 머물지 않게 하는 것이 보관의 핵심이에요.</li>
+      </ul>
+
+      <h2>3. 실온 2시간 규칙</h2>
+      <p>조리한 음식이나 냉장이 필요한 식품은 <strong>실온에 2시간 넘게 두지 않는 것</strong>이 기본이에요. 바깥 온도가 32℃가 넘는 더운 날, 차 안이나 야외라면 1시간으로 줄여요. 배달 음식도 마찬가지예요. 도착한 시간부터가 아니라 조리된 뒤부터 시간이 흐르고 있다고 생각하고, 먹고 남은 건 바로 뚜껑을 덮어 냉장고에 넣어 주세요.</p>
+      <p>"식혀서 넣어야 냉장고가 고장 나지 않는다"는 말 때문에 국 냄비를 밤새 가스레인지 위에 두는 경우가 많은데, 이게 가장 흔한 실수예요. 뜨거운 음식은 <strong>얕고 작은 용기에 나눠 담으면</strong> 금방 식어서 2시간 안에 냉장고에 넣을 수 있어요. 큰 냄비째 넣으면 가운데가 오랫동안 미지근하게 남아요.</p>
+
+      <h2>4. 대표 음식 보관 기간 표</h2>
+      <p>자주 찾는 음식의 냉장·냉동 기간을 모았어요. 음식 이름을 누르면 보관 요령과 버려야 할 신호까지 볼 수 있어요.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col" style="width:34%">음식</th><th scope="col" style="width:30%">냉장</th><th scope="col" style="width:36%">냉동</th></tr></thead>
+          <tbody><tr><th scope="row"><a href="/food/pork.html">돼지고기</a></th><td>3~5일</td><td>4~12개월</td></tr><tr><th scope="row"><a href="/food/beef.html">소고기</a></th><td>3~5일</td><td>4~12개월</td></tr><tr><th scope="row"><a href="/food/chicken.html">닭고기</a></th><td>1~2일</td><td>통째 1년, 조각 9개월</td></tr><tr><th scope="row"><a href="/food/ground-meat.html">다진 고기</a></th><td>1~2일</td><td>3~4개월</td></tr><tr><th scope="row"><a href="/food/bacon.html">베이컨</a></th><td>1주</td><td>1개월</td></tr><tr><th scope="row"><a href="/food/mackerel.html">고등어</a></th><td>1~3일</td><td>2~3개월</td></tr><tr><th scope="row"><a href="/food/squid.html">오징어</a></th><td>1~3일</td><td>6~18개월</td></tr><tr><th scope="row"><a href="/food/shrimp.html">새우</a></th><td>3~5일</td><td>6~18개월</td></tr><tr><th scope="row"><a href="/food/oyster.html">굴</a></th><td>3~10일</td><td>3~4개월</td></tr><tr><th scope="row"><a href="/food/clam.html">조개 (바지락 등)</a></th><td>깐 조개 3~10일</td><td>3~4개월</td></tr><tr><th scope="row"><a href="/food/soup-stew.html">국·찌개</a></th><td>3~4일</td><td>2~3개월</td></tr><tr><th scope="row"><a href="/food/anchovy-stirfry.html">멸치볶음</a></th><td>3~4일</td><td>2~6개월</td></tr><tr><th scope="row"><a href="/food/jangjorim.html">장조림</a></th><td>3~4일</td><td>2~6개월</td></tr><tr><th scope="row"><a href="/food/bulgogi.html">불고기</a></th><td>3~4일</td><td>2~6개월</td></tr><tr><th scope="row"><a href="/food/curry-rice.html">카레라이스</a></th><td>카레 3~4일, 밥 1일</td><td>카레 2~3개월 (감자는 빼고)</td></tr><tr><th scope="row"><a href="/food/tangsuyuk.html">탕수육</a></th><td>3~4일</td><td>1~3개월</td></tr><tr><th scope="row"><a href="/food/tomato-pasta.html">토마토 파스타</a></th><td>3~4일</td><td>2~6개월</td></tr><tr><th scope="row"><a href="/food/tonkatsu.html">돈가스</a></th><td>3~4일</td><td>1~3개월</td></tr><tr><th scope="row"><a href="/food/leftover-chicken.html">남은 치킨</a></th><td>3~4일</td><td>1~3개월</td></tr><tr><th scope="row"><a href="/food/leftover-pizza.html">남은 피자</a></th><td>3~4일</td><td>1~2개월</td></tr><tr><th scope="row"><a href="/food/leftover-jokbal.html">남은 족발</a></th><td>3~4일</td><td>2~6개월</td></tr></tbody>
+        </table>
+      </div>
+      <p>표를 보면 패턴이 보여요. 생고기와 생선은 냉장 1~5일로 짧고, 조리한 반찬과 남은 음식은 대부분 <strong>냉장 3~4일</strong>이에요. 다진 고기와 닭고기는 표면적이 넓거나 세균이 많아 생고기 중에서도 짧은 편이에요.</p>
+
+      <h2>5. 냉동을 잘하는 꿀팁</h2>
+      <ol>
+        <li><strong>한 번 쓸 양씩 나누기:</strong> 고기 한 팩을 통째로 얼리면 다 녹여야 해서 결국 남게 돼요. 장 본 날 1~2인분씩 지퍼백에 나눠 얼려 두세요.</li>
+        <li><strong>납작하게 펴서 얼리기:</strong> 지퍼백에 담아 얇게 펴서 얼리면 빨리 얼고, 녹일 때도 빨리 녹아요. 세워서 보관하면 칸도 덜 차지해요.</li>
+        <li><strong>공기 빼기:</strong> 냉동실 음식이 하얗게 마르는 "냉동 화상"은 공기와 닿아서 생겨요. 먹어도 안전하지만 맛과 식감이 떨어지니, 지퍼백 공기를 최대한 빼고 닫으세요.</li>
+        <li><strong>이름과 날짜 적기:</strong> 얼리면 다 비슷해 보여요. 마스킹테이프에 "돼지고기 앞다리 12/22"처럼 적어 두면 오래된 것부터 꺼내 쓸 수 있어요. 위 계산기의 메모 기능을 같이 써도 좋아요.</li>
+        <li><strong>밥은 따뜻할 때 소분:</strong> 밥은 갓 지었을 때 한 공기씩 담아 식으면 바로 냉동하세요. 다시 데우면 갓 지은 밥에 가까운 맛이 나요.</li>
+      </ol>
+
+      <h2>6. 녹이는 방법 세 가지</h2>
+      <p>USDA는 냉동 식품을 <strong>냉장고, 찬물, 전자레인지</strong> 세 가지 방법으로 녹이라고 안내해요. 실온에 꺼내 두면 겉이 먼저 녹아 위험 구간에 오래 머물게 돼요.</p>
+      <ul>
+        <li><strong>냉장고 해동:</strong> 가장 안전해요. 시간이 오래 걸리니 전날 밤 냉장실로 옮겨 두세요. 이렇게 녹인 음식은 조리하지 않고 다시 얼려도 되지만 맛은 조금 떨어져요.</li>
+        <li><strong>찬물 해동:</strong> 밀봉한 봉지째 찬물에 담그고 30분마다 물을 갈아 주세요. 녹으면 바로 조리해요.</li>
+        <li><strong>전자레인지 해동:</strong> 일부가 익기 시작하니 녹인 뒤 바로 조리해요.</li>
+      </ul>
+
+      <h2>7. 다시 데울 때</h2>
+      <p>남은 음식은 속까지 뜨겁게 데워야 해요. 식약처는 냉장 보관한 음식을 70℃에서 3분 이상 다시 가열하라고 안내하고, USDA는 남은 음식을 74℃까지 데우라고 해요. 국과 찌개는 팔팔 끓을 때까지, 전자레인지로 데울 땐 중간에 한 번 섞어 덜 데워진 부분이 없게 해 주세요. 한 번 데운 음식을 또 남겨 다시 보관하는 일은 줄이는 게 좋아요. 먹을 만큼만 덜어서 데우는 습관이 가장 확실해요.</p>
+
+      <h2>8. 특히 조심할 음식</h2>
+      <ul>
+        <li><strong>밥과 볶음밥:</strong> 쌀에는 열에 강한 바실루스 세레우스균의 포자가 있을 수 있어요. 밥을 실온에 오래 두면 이 균이 다시 자라면서 독소를 만들고, 이 독소는 다시 데워도 잘 없어지지 않아요. 남은 밥은 빨리 식혀 냉장하거나 바로 냉동하세요.</li>
+        <li><strong>김밥과 초밥:</strong> 밥, 달걀, 햄, 생선이 한데 섞여 있어 실온에서 금방 상해요. 남기지 않을 만큼만 사고, 남으면 당일 안에 먹는 게 좋아요.</li>
+        <li><strong>생선회와 날 해산물:</strong> 익히지 않은 음식은 보관 기간이 가장 짧아요. 가능하면 산 날 바로 먹어요.</li>
+        <li><strong>마요네즈 샐러드:</strong> 감자샐러드, 마카로니샐러드처럼 마요네즈로 버무린 음식은 냉장 3~4일 안에 먹고, 냉동은 피하세요. 녹이면 물이 생기고 분리돼요.</li>
+      </ul>
+
+      <h2>자주 묻는 질문</h2>
+      <h3>보관 기간이 하루 지났는데 먹어도 되나요?</h3>
+      <p>보관 기간은 참고값이라 하루 지났다고 무조건 상한 건 아니에요. 하지만 냄새나 맛으로는 식중독균을 알 수 없는 경우가 많아요. 특히 어린이, 임신 중인 분, 노약자가 먹는다면 기간이 지난 음식은 버리는 쪽을 권해요.</p>
+      <h3>김치냉장고에 넣으면 더 오래가나요?</h3>
+      <p>김치냉장고는 온도 변화가 적어 김치·장류처럼 발효 식품에 좋아요. 다만 조리한 음식의 보관 기간이 크게 늘어나지는 않으니 일반 냉장 기간을 기준으로 생각하세요.</p>
+      <h3>계산기 메모는 어디에 저장되나요?</h3>
+      <p>지금 쓰는 브라우저 안에만 저장돼요. 푸드텔러 서버로 보내지 않아요. 브라우저 기록을 지우거나 다른 기기로 열면 보이지 않아요.</p>
+      <div class="article-nav">
+        <a class="info-card" href="/recipe-guide.html"><div><strong>집밥 레시피</strong><span>재료 원가 계산기와 계량·불 세기 기본</span></div></a>
+        <a class="info-card" href="/disposal-guide.html"><div><strong>배달 음식 버리는 법</strong><span>어디에 버릴지 바로 찾는 분리배출 검색</span></div></a>
+        <a class="info-card" href="/guide-fridge.html"><div><strong>냉장고 칸별 정리법</strong><span>온도, 칸별 위치, 넣으면 안 되는 식품</span></div></a>
+      </div>
+
+      <div class="refs">
+        <h2>참고 자료</h2>
+        <ul>
+          <li><a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/danger-zone-40f-140f" target="_blank" rel="noopener">USDA FSIS 위험 구간(4~60℃) 안내</a></li>
+          <li><a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety" target="_blank" rel="noopener">USDA FSIS 남은 음식과 식품안전</a></li>
+          <li><a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/freezing-and-food-safety" target="_blank" rel="noopener">USDA FSIS 냉동과 식품안전</a></li>
+          <li><a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts" target="_blank" rel="noopener">FoodSafety.gov 냉장·냉동 보관표 (미국 정부)</a></li>
+          <li><a href="https://www.mfds.go.kr" target="_blank" rel="noopener">식품의약품안전처</a></li>
+        </ul>
+      </div>
+
+    </article>
+</main>
+
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <span class="footer-name">푸드텔러</span>
+    <p class="footer-links"><a href="/about.html">소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/contact.html">문의하기</a></p>
+    <p>보관 기간은 일반적인 참고용 가이드입니다. 포장에 적힌 보관 방법과 날짜를 먼저 따르고, 냄새·색·상태가 이상하면 드시지 마세요.</p>
+  </div>
+</footer>
+<script src="/js/foods.js"></script>
+<script src="/js/tools.js"></script>
+</body>
+</html>
