@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오늘 뭐 먹지? 아침·점심·저녁·야식 메뉴 룰렛 | 푸드텔러</title>
+  <meta name="description" content="아침, 점심, 저녁, 야식 시간에 맞는 메뉴를 룰렛으로 골라 드려요. 나온 메뉴의 집밥 레시피와 남았을 때 보관법까지 바로 확인하세요.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="/icons/icon-a.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <meta name="theme-color" content="#1F6B5C">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="푸드텔러">
+  <meta property="og:title" content="오늘 뭐 먹지? 아침·점심·저녁·야식 메뉴 룰렛 | 푸드텔러">
+  <meta property="og:description" content="아침, 점심, 저녁, 야식 시간에 맞는 메뉴를 룰렛으로 골라 드려요. 나온 메뉴의 집밥 레시피와 남았을 때 보관법까지 바로 확인하세요.">
+  <meta property="og:url" content="https://foodeteller.com/menu-roulette">
+  <meta property="og:image" content="https://foodeteller.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://foodeteller.com/menu-roulette">
+  <link rel="stylesheet" href="css/style.css?v=20261224b">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8985796655358375"
+     crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://foodeteller.com/"}, {"@type": "ListItem", "position": 2, "name": "오늘의 메뉴 룰렛", "item": "https://foodeteller.com/menu-roulette"}]}</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <a href="/" class="logo">
+      <img class="logo-icon" src="/icons/icon-192.png" width="30" height="30" alt="">
+      <span class="logo-text">푸드텔러</span>
+    </a>
+    <button type="button" class="back-btn" onclick="if(document.referrer.indexOf(location.host)!==-1&amp;&amp;history.length>1){history.back()}else{location.href='/'}" aria-label="뒤로 가기">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>뒤로</span>
+    </button>
+  </header>
+
+  <main>
+    <article class="article">
+      <nav class="breadcrumb" aria-label="위치"><a href="/">홈</a><span aria-hidden="true">›</span><span class="current">오늘의 메뉴 룰렛</span></nav>
+      <h1>오늘 뭐 먹지? 아침·점심·저녁·야식 메뉴 룰렛</h1>
+      <p class="lead">메뉴 고르기가 어려운 날, 돌림판을 돌려 오늘의 아침·점심·저녁·야식을 정해 보세요. 지금 시간에 맞는 끼니가 먼저 골라져 있어요.</p>
+
+      <section class="tool-card roulette-card" aria-labelledby="rl-title">
+        <h2 id="rl-title">오늘의 메뉴 룰렛</h2>
+        <p class="tool-desc">지금 시간에 맞는 끼니가 먼저 골라져 있어요. 다른 끼니를 보고 싶으면 위 버튼을 누른 뒤 돌려 보세요.</p>
+        <div class="meal-tabs" role="tablist" aria-label="끼니 고르기"><button type="button" role="tab" class="meal-tab" data-meal="breakfast" aria-selected="false">아침</button><button type="button" role="tab" class="meal-tab" data-meal="lunch" aria-selected="false">점심</button><button type="button" role="tab" class="meal-tab" data-meal="dinner" aria-selected="false">저녁</button><button type="button" role="tab" class="meal-tab" data-meal="late" aria-selected="false">야식</button></div>
+        <div class="wheel-box">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheel" width="520" height="520" role="img" aria-label="메뉴 룰렛 돌림판"></canvas>
+        </div>
+        <button type="button" id="spin-btn" class="spin-btn">메뉴 돌리기</button>
+        <div id="spin-result" class="spin-result" aria-live="polite" hidden></div>
+        <h3>돌림판에 있는 메뉴</h3>
+        <div id="menu-list" class="related menu-list"></div>
+      </section>
+
+      <h2>메뉴 고르기가 어려울 때 룰렛을 쓰는 법</h2>
+      <p>"아무거나"라고 말해 놓고 막상 메뉴가 나오면 고개를 젓게 되는 날이 있어요. 이럴 때는 고민을 오래 하기보다 후보를 몇 개로 좁혀 두고 하나를 뽑는 쪽이 훨씬 빨라요. 푸드텔러의 메뉴 룰렛은 아침·점심·저녁·야식마다 많이 먹는 메뉴를 12가지씩 담아 두었어요. 돌려서 나온 메뉴가 마음에 들면 그대로 정하고, 이상하게 아쉬운 마음이 든다면 사실은 다른 메뉴가 먹고 싶었다는 뜻이에요. 그때는 망설이지 말고 한 번 더 돌리거나 떠오른 메뉴를 고르면 돼요.</p>
+      <p>나온 메뉴 이름 아래 "레시피·보관법 보기"를 누르면 그 음식 페이지로 바로 가요. 집에서 만들 수 있는 집밥 레시피, 남았을 때 냉장·냉동으로 얼마나 둘 수 있는지, 배달 용기는 어떻게 버리는지까지 한 번에 볼 수 있어요.</p>
+
+      <h2>아침 메뉴 고르는 요령</h2>
+      <p>아침은 준비 시간이 짧아야 꾸준히 먹을 수 있어요. 계란말이, 오믈렛, 프렌치토스트처럼 달걀을 쓰는 메뉴는 10분 안에 끝나고, 김밥이나 주먹밥은 전날 저녁에 밥을 넉넉히 해 두면 아침에 말거나 뭉치기만 하면 돼요. 미역국은 한 번 끓여 두면 냉장고에서 3~4일 동안 데워 먹을 수 있어서 바쁜 주에 특히 편해요. 빵을 고른다면 베이글이나 식빵을 냉동해 두었다가 바로 토스터에 넣는 방법을 추천해요. 냉동해 두면 곰팡이 걱정 없이 오래 두고 먹을 수 있어요.</p>
+
+      <h2>점심 메뉴 고르는 요령</h2>
+      <p>점심은 회사나 학교 근처에서 사 먹는 경우가 많아서 매일 비슷한 메뉴로 흘러가기 쉬워요. 이번 주에 먹은 메뉴를 떠올려 보고 국물 요리(김치찌개, 된장찌개, 칼국수), 밥 요리(비빔밥, 김치볶음밥, 카레라이스), 면 요리(짜장면, 짬뽕, 냉면, 쌀국수)를 번갈아 고르면 덜 질려요. 도시락을 싸 간다면 제육볶음이나 카레처럼 다시 데워도 맛이 크게 변하지 않는 메뉴가 좋아요. 밥과 반찬은 아침에 바로 담기보다 전날 저녁에 식혀서 냉장고에 넣어 두었다가 가져가는 편이 더 안전해요.</p>
+
+      <h2>저녁 메뉴 고르는 요령</h2>
+      <p>저녁은 가족이나 친구와 함께 먹는 일이 많아서 양이 넉넉한 메뉴가 잘 어울려요. 불고기, 갈비찜, 닭볶음탕, 찜닭은 한 번에 많이 만들어 다음 날 반찬으로도 먹을 수 있어요. 삼겹살이나 스테이크처럼 굽는 메뉴는 고기만 사 오면 되니 장보기가 간단하고, 샤브샤브는 냉장고에 남은 채소를 정리하기에도 좋아요. 남은 음식은 2시간 안에 작은 용기에 나눠 담아 냉장고에 넣어야 다음 날에도 맛있고 안전하게 먹을 수 있어요.</p>
+
+      <h2>야식 메뉴 고르는 요령</h2>
+      <p>야식은 배달로 시키는 경우가 많아서 남기기도 쉬워요. 치킨, 피자, 족발, 떡볶이는 대부분 한 번에 다 먹기 어려운 양이 오니, 먹기 전에 남길 만큼 덜어서 바로 냉장고에 넣어 두세요. 상에 오래 펼쳐 두었다가 넣으면 상하기 쉬워요. 다음 날 데울 때는 치킨과 피자는 에어프라이어나 프라이팬에, 떡볶이는 물을 조금 넣고 냄비에 데우면 처음 맛에 가깝게 돌아와요. 배달 용기와 비닐, 뼈는 버리는 방법이 서로 달라서 헷갈린다면 <a href="/disposal-guide">배달 음식 버리는 법</a>에서 바로 찾아볼 수 있어요.</p>
+
+      <h2>여럿이 메뉴를 정할 때</h2>
+      <p>여러 사람이 함께 먹을 때는 각자 먹기 싫은 메뉴를 하나씩 말하게 한 뒤, 그 메뉴가 나오면 다시 돌리는 규칙을 정해 두면 다툼 없이 빨리 정할 수 있어요. 매운 음식을 못 먹는 사람이 있다면 짬뽕이나 닭발처럼 매운 메뉴가 나왔을 때 순한 메뉴로 바꾸고, 알레르기가 있는 사람이 있다면 재료를 꼭 먼저 확인하세요. 음식 페이지의 재료 목록에서 달걀, 우유, 밀가루, 새우 같은 재료가 들어가는지 미리 볼 수 있어요.</p>
+
+      <h2>자주 묻는 질문</h2>
+      <h3>룰렛 결과는 정말 무작위인가요?</h3>
+      <p>네. 돌릴 때마다 12개 메뉴 가운데 하나가 똑같은 확률로 골라져요. 특정 메뉴가 더 잘 나오도록 정해 두지 않았어요.</p>
+      <h3>시간대는 어떻게 정해지나요?</h3>
+      <p>페이지를 연 시간에 맞춰 새벽 5시~오전 10시는 아침, 오전 10시~오후 3시는 점심, 오후 3시~밤 9시는 저녁, 그 밖의 시간은 야식이 먼저 골라져요. 위의 끼니 버튼을 누르면 언제든 바꿀 수 있어요.</p>
+      <h3>나온 메뉴를 집에서 만들 수 있나요?</h3>
+      <p>대부분의 메뉴는 음식 페이지에 재료와 만드는 순서가 정리된 집밥 레시피가 있어요. 재료값이 궁금하면 <a href="/recipe-guide">재료 원가 계산기</a>로 1인분 가격도 계산해 볼 수 있어요.</p>
+      <div class="article-nav">
+        <a class="info-card" href="/storage-guide"><div><strong>보관 기간 한눈에</strong><span>보관 기한 계산기와 냉장·냉동 기본 원칙</span></div></a>
+        <a class="info-card" href="/recipe-guide"><div><strong>집밥 레시피</strong><span>재료 원가 계산기와 계량·불 세기 기본</span></div></a>
+        <a class="info-card" href="/disposal-guide"><div><strong>배달 음식 버리는 법</strong><span>어디에 버릴지 바로 찾는 분리배출 검색</span></div></a>
+      </div>
+
+    </article>
+</main>
+
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <span class="footer-name">푸드텔러</span>
+    <p class="footer-links"><a href="/about">소개</a> · <a href="/privacy">개인정보처리방침</a> · <a href="/contact">문의하기</a></p>
+    <p>보관 기간은 일반적인 참고용 가이드입니다. 포장에 적힌 보관 방법과 날짜를 먼저 따르고, 냄새·색·상태가 이상하면 드시지 마세요.</p>
+  </div>
+</footer>
+<script>window.ROULETTE_MENUS={"breakfast": {"label": "아침", "items": [["계란말이", "gyeranmari", "3~4일", 0], ["김밥", "gimbap", "1일 이내 권장", 1], ["샌드위치", "sandwich", "3~4일", 1], ["미역국", "miyeokguk", "3~4일", 0], ["베이글", "bagel", "빨리 딱딱해짐", 1], ["팬케이크", "pancake", "3~4일", 1], ["오믈렛", "omelet", "3~4일", 1], ["요거트", "yogurt", "포장 표시 기한까지", 1], ["프렌치토스트", "french-toast", "3~4일", 1], ["주먹밥", "onigiri", "1일 이내 권장", 1], ["계란찜", "d105", "3~4일", 1], ["와플", "waffle", "3~4일", 1]]}, "lunch": {"label": "점심", "items": [["김치찌개", "kimchi-jjigae", "3~4일", 1], ["된장찌개", "doenjang-jjigae", "3~4일", 1], ["제육볶음", "jeyuk", "3~4일", 0], ["비빔밥", "bibimbap", "1일 이내 권장", 1], ["짜장면", "cn1", "3~4일", 0], ["짬뽕", "jjamppong", "3~4일", 1], ["돈가스", "tonkatsu", "3~4일", 1], ["냉면", "naengmyeon", "육수만 3~4일", 1], ["칼국수", "kalguksu", "3~4일", 1], ["김치볶음밥", "kimchi-bokkeumbap", "1일 이내 권장", 1], ["쌀국수", "pho", "3~4일", 1], ["카레라이스", "curry-rice", "카레 3~4일, 밥 1일", 1]]}, "dinner": {"label": "저녁", "items": [["불고기", "bulgogi", "3~4일", 1], ["삼겹살", "samgyeopsal", "3~4일", 1], ["갈비찜", "galbijjim", "3~4일", 1], ["닭볶음탕", "dakbokkeumtang", "3~4일", 1], ["토마토 파스타", "tomato-pasta", "3~4일", 1], ["스테이크", "steak", "3~4일", 1], ["초밥", "sushi", "당일 섭취 권장", 1], ["감자탕", "gamjatang", "3~4일", 1], ["샤브샤브", "shabushabu", "3~4일", 1], ["삼계탕", "samgyetang", "3~4일", 1], ["찜닭", "jjimdak", "3~4일", 1], ["보쌈", "bossam", "3~4일", 1]]}, "late": {"label": "야식", "items": [["치킨", "leftover-chicken", "3~4일", 1], ["피자", "leftover-pizza", "3~4일", 1], ["족발", "m87", "3~4일", 1], ["떡볶이", "leftover-tteokbokki", "3~4일", 1], ["순대", "sundae", "3~4일", 0], ["닭발", "m69", "가능한 빨리", 1], ["곱창", "gopchang", "3~4일", 0], ["군만두", "gunmandu", "3~4일", 1], ["파전", "pajeon", "3~4일", 1], ["타코", "taco", "3~4일", 1], ["감자튀김", "french-fries", "3~4일", 1], ["김치전", "kimchijeon", "3~4일", 1]]}};</script>
+<script src="/js/roulette.js?v=20261224a"></script>
+</body>
+</html>

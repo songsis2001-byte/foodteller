@@ -73,7 +73,7 @@
         var names = {};
         (CATEGORIES || []).forEach(function (c) { names[c.id] = c.name; });
         allItems = FOODS.map(function (f) {
-          return { name: f.name, href: '/food/' + f.id + '.html', cat: names[f.cat] || '' };
+          return { name: f.name, href: '/food/' + f.id, cat: names[f.cat] || '' };
         });
       } catch (e) { allItems = []; }
       done();

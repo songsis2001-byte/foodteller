@@ -22,7 +22,7 @@ function findCategory(id) {
 
 // 음식마다 따로 만든 페이지 주소 (/food/아이디.html)
 function foodLink(food) {
-  return '/food/' + encodeURIComponent(food.id) + '.html';
+  return '/food/' + encodeURIComponent(food.id);
 }
 
 // 띄어쓰기를 무시하고 비교해요 ("깐마늘"로 검색해도 "깐 마늘"이 나오게)
@@ -41,7 +41,10 @@ function chipList(foods) {
 function initHome() {
   // 1) 많이 찾는 식품 버튼
   document.getElementById('popular-chips').innerHTML =
-    chipList(FOODS.filter(function (f) { return f.popular; }));
+    // 서치 콘솔에서 실제로 많이 들어온 검색어를 바탕으로 골랐어요
+    chipList(['d53', 'dakgangjeong', 'tangsuyuk', 'malatang', 'cheesecake', 'leftover-chicken', 'green-onion', 'tofu']
+      .map(function (id) { return FOODS.find(function (f) { return f.id === id; }); })
+      .filter(Boolean));
 
   // 2) 식품 개수
   const count = document.getElementById('food-count');
@@ -53,7 +56,7 @@ function initHome() {
   if (grid && !grid.children.length) {
     grid.innerHTML = CATEGORIES.map(function (c) {
       const sample = FOODS.filter(function (f) { return f.cat === c.id; }).slice(0, 3).map(function (f) { return f.name; }).join(', ');
-      return '<a class="cat-card' + (c.korean ? ' korean' : '') + '" href="/category/' + c.id + '.html">' +
+      return '<a class="cat-card' + (c.korean ? ' korean' : '') + '" href="/category/' + c.id + '">' +
         '<span class="cat-name">' + esc(c.name) + ' ›</span><span class="cat-sample">' + esc(sample) + '…</span></a>';
     }).join('');
   }
@@ -149,7 +152,7 @@ function initDetail() {
     main.innerHTML =
       '<div class="empty-state"><h1>식품을 찾을 수 없어요</h1>' +
       '<p>주소가 잘못되었거나 아직 등록되지 않은 식품이에요.</p>' +
-      '<a class="btn" href="index.html">홈으로 가기</a></div>';
+      '<a class="btn" href="/">홈으로 가기</a></div>';
     return;
   }
 
@@ -160,8 +163,8 @@ function initDetail() {
 
   let html =
     '<section class="detail-top">' +
-      '<nav class="breadcrumb" aria-label="위치"><a href="index.html">홈</a><span aria-hidden="true">›</span>' +
-      '<a href="/category/' + cat.id + '.html">' + esc(cat.name) + '</a><span aria-hidden="true">›</span>' +
+      '<nav class="breadcrumb" aria-label="위치"><a href="/">홈</a><span aria-hidden="true">›</span>' +
+      '<a href="/category/' + cat.id + '">' + esc(cat.name) + '</a><span aria-hidden="true">›</span>' +
       '<span class="current">' + esc(food.name) + '</span></nav>' +
       '<h1>' + esc(food.name) + ' 보관법</h1>' +
       '<p>' + esc(food.summary) + '</p>' +
@@ -203,7 +206,7 @@ function initDetail() {
   html += '<section class="section"><h2>이럴 땐 버리세요</h2><div class="danger">' +
     '<div class="danger-head"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l8.5 15H1.5z" fill="none" stroke="#A3372A" stroke-width="2" stroke-linejoin="round"/><line x1="10" y1="8" x2="10" y2="11.5" stroke="#A3372A" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.3" r="1.1" fill="#A3372A"/></svg>이런 신호가 보이면 먹지 마세요</div>' +
     '<ul>' + food.discard.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
-    '<p class="note"><a href="guide-spoilage.html">상했는지 확인하는 법 자세히 보기 ›</a></p></section>';
+    '<p class="note"><a href="/guide-spoilage">상했는지 확인하는 법 자세히 보기 ›</a></p></section>';
 
   // 배달·조리 음식 버리는 법
   let extraSources = [];
@@ -377,14 +380,21 @@ function loadPhotos(food) {
   // 0) 푸드텔러가 직접 골라 사이트에 저장한 Pixabay 사진
   const local = !pinned.length && typeof PHOTO_LOCAL !== 'undefined' && PHOTO_LOCAL[food.id];
   if (local) {
+    const isCommons = local[0] === 'c';
     const grid = document.getElementById('photo-grid');
     grid.classList.add('single');
     grid.innerHTML =
-      '<figure class="photo"><a href="https://pixabay.com/photos/id-' + esc(String(local[0])) + '/" target="_blank" rel="noopener">' +
+      (isCommons
+        ? '<figure class="photo"><a href="https://commons.wikimedia.org/wiki/' + encodeURIComponent(local[1]).replace(/%3A/g, ':') + '" target="_blank" rel="noopener">'
+        : '<figure class="photo"><a href="https://pixabay.com/photos/id-' + esc(String(local[0])) + '/" target="_blank" rel="noopener">') +
       '<img src="/images/food/' + esc(food.id) + '.jpg" alt="' + esc(food.name) + ' 사진" loading="lazy"></a>' +
-      '<figcaption>' + esc(String(local[1]).slice(0, 40)) + ' · Pixabay</figcaption></figure>';
+      '<figcaption>' + (isCommons
+        ? esc(String(local[2]).slice(0, 40)) + ' · ' + esc(local[3]) + ' · 위키미디어 공용'
+        : esc(String(local[1]).slice(0, 40)) + ' · Pixabay') + '</figcaption></figure>';
     const n = document.querySelector('#photos .photo-note');
-    if (n) n.textContent = '푸드텔러가 직접 확인해서 고른 Pixabay 무료 사진이에요. 실제 음식과 모양이 조금 다를 수 있어요.';
+    if (n) n.textContent = isCommons
+      ? '푸드텔러가 직접 확인해서 고른 위키미디어 공용의 자유 이용 사진이에요. 사진을 누르면 원본과 라이선스를 볼 수 있어요.'
+      : '푸드텔러가 직접 확인해서 고른 Pixabay 무료 사진이에요. 실제 음식과 모양이 조금 다를 수 있어요.';
     document.getElementById('photos').hidden = false;
     return;
   }

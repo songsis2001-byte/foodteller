@@ -172,7 +172,7 @@
         html += '<p class="tool-note">이 방법은 정해진 날짜가 없어요. 위 안내와 포장에 적힌 날짜를 따르세요.</p>';
         chosenEnd = null;
       }
-      html += '<p class="tool-link"><a href="/food/' + encodeURIComponent(chosen.id) + '.html">' + esc(chosen.name) + ' 보관법 자세히 보기 ›</a></p>';
+      html += '<p class="tool-link"><a href="/food/' + encodeURIComponent(chosen.id) + '">' + esc(chosen.name) + ' 보관법 자세히 보기 ›</a></p>';
       out.innerHTML = html;
       out.hidden = false;
       var save = document.getElementById('st-save');
@@ -194,7 +194,7 @@
       if (!memo.length) { memoBox.innerHTML = '<p class="tool-note">아직 적어 둔 음식이 없어요. 위에서 계산한 뒤 "내 냉장고 메모에 추가"를 눌러 보세요.</p>'; return; }
       memoBox.innerHTML = '<ul class="memo-list">' + memo.map(function (m, i) {
         var left = daysLeft(new Date(m.end));
-        return '<li><span class="memo-name"><a href="/food/' + encodeURIComponent(m.id) + '.html">' + esc(m.name) + '</a> <em>' + esc(m.mode) + '</em></span>' +
+        return '<li><span class="memo-name"><a href="/food/' + encodeURIComponent(m.id) + '">' + esc(m.name) + '</a> <em>' + esc(m.mode) + '</em></span>' +
           '<span class="tool-d ' + (left < 0 ? 'over' : left <= 1 ? 'soon' : '') + '">' + dLabel(left) + '</span>' +
           '<button type="button" class="memo-del" data-t="' + m.end + '" data-n="' + esc(m.name) + '" aria-label="' + esc(m.name) + ' 지우기">✕</button></li>';
       }).join('') + '</ul>';
@@ -287,7 +287,7 @@
       it.r.ingredients.forEach(function (t) { addRow(parseIngredient(t)); });
       var s = String(it.r.serving).match(/(\d+)\s*인분/);
       servEl.value = s ? s[1] : 1;
-      document.getElementById('cc-link').innerHTML = '<a href="/food/' + encodeURIComponent(it.id) + '.html">' + esc(it.name) + ' 레시피 보기 ›</a> · 분량: ' + esc(it.r.serving);
+      document.getElementById('cc-link').innerHTML = '<a href="/food/' + encodeURIComponent(it.id) + '">' + esc(it.name) + ' 레시피 보기 ›</a> · 분량: ' + esc(it.r.serving);
       calc();
     }, function (it) { return esc(it.name); });
 
