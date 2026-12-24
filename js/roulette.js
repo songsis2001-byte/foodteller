@@ -12,6 +12,9 @@
   var TEXT = ['#FFFFFF', '#1F2A26', '#FFFFFF', '#1F2A26', '#FFFFFF', '#1F2A26'];
   var meal = pickByTime();
   var angle = 0;          // 지금 돌림판 각도 (도)
+  var wheelItems = [];    // 지금 돌림판에 올라간 12개
+  var WHEEL_SIZE = 12;
+  var shuffleBtn = document.getElementById('shuffle-btn');
   var spinning = false;
 
   function pickByTime() {
@@ -29,7 +32,7 @@
   }
 
   function draw() {
-    var items = data[meal].items;
+    var items = wheelItems;
     var n = items.length;
     var size = canvas.width;
     var r = size / 2;
@@ -74,6 +77,26 @@
     ctx.restore();
   }
 
+  // 전체 메뉴에서 12개를 무작위로 골라요 (같은 메뉴는 한 번만)
+  function sample() {
+    var pool = data[meal].items.slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    wheelItems = pool.slice(0, Math.min(WHEEL_SIZE, pool.length));
+  }
+
+  function reshuffle() {
+    if (spinning) return;
+    sample();
+    angle = 0;
+    canvas.style.transition = 'none';
+    canvas.style.transform = 'rotate(0deg)';
+    draw();
+    result.hidden = true;
+  }
+
   function setMeal(key) {
     if (spinning) return;
     meal = key;
@@ -82,11 +105,14 @@
       t.classList.toggle('active', on);
       t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    sample();
     angle = 0;
     canvas.style.transition = 'none';
     canvas.style.transform = 'rotate(0deg)';
     draw();
     btn.textContent = data[key].label + ' 메뉴 돌리기';
+    var lt = document.getElementById('menu-list-title');
+    if (lt) lt.textContent = data[key].label + ' 전체 메뉴 (' + data[key].items.length + '가지)';
     result.hidden = true;
     var list = document.getElementById('menu-list');
     if (list) {
@@ -100,8 +126,9 @@
     if (spinning) return;
     spinning = true;
     btn.disabled = true;
+    if (shuffleBtn) shuffleBtn.disabled = true;
     result.hidden = true;
-    var items = data[meal].items;
+    var items = wheelItems;
     var n = items.length;
     var pick = Math.floor(Math.random() * n);
     var seg = 360 / n;
@@ -121,6 +148,7 @@
   function show(it) {
     spinning = false;
     btn.disabled = false;
+    if (shuffleBtn) shuffleBtn.disabled = false;
     btn.textContent = '한 번 더 돌리기';
     var photo = it[3]
       ? '<img src="/images/food/' + esc(it[1]) + '.jpg" alt="' + esc(it[0]) + ' 사진" width="160" height="120">'
@@ -137,6 +165,7 @@
     t.addEventListener('click', function () { setMeal(t.dataset.meal); });
   });
   btn.addEventListener('click', spin);
+  if (shuffleBtn) shuffleBtn.addEventListener('click', reshuffle);
   // 글꼴이 늦게 불러와지면 한 번 더 그려요
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   setMeal(meal);

@@ -502,3 +502,9 @@ a.cat-card { color: var(--text); }
 /* 404 페이지 */
 .notfound .nf-btn { display: inline-flex; align-items: center; justify-content: center; width: auto; padding: 0 24px; margin: 8px 0 0; text-decoration: none; color: #FFFFFF; }
 .notfound .chips { margin-bottom: 8px; }
+
+/* 룰렛: 메뉴 섞기 + 돌리기 버튼 줄 */
+.spin-row { display: flex; gap: 8px; width: min(100%, 420px); margin: 20px auto 0; }
+.spin-row .spin-btn { margin: 0; flex: 1; }
+.shuffle-btn { flex: none; height: 54px; padding: 0 18px; border: 1px solid var(--line); border-radius: 14px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; color: var(--text); cursor: pointer; }
+.shuffle-btn:disabled { opacity: .5; cursor: default; }
