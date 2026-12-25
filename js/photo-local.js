@@ -1,8 +1,23 @@
 // 푸드텔러가 직접 확인해서 고른 사진
 // Pixabay: id: [Pixabay 사진 번호, 올린 사람]
 // 위키미디어 공용: id: ["c", 파일 이름, 작성자, 라이선스]
+// 공유마당: id: ["g", 저작물 번호, 작성자, 이용 조건]
 // 사진 파일은 /images/food/<id>.jpg 에 저장돼 있어요.
-var PHOTO_LOCAL = {"aglio-olio":["c","File:Spaghetti aglio olio e peperoncino by matsuyuki retouched.jpg","matsuyuki","CC BY-SA 2.0"],
+var PHOTO_LOCAL = {
+"d16":["c", "File:Egg salad 01.jpg", "Mushki Brichta", "CC BY-SA 4.0"],
+"cn52":["c", "File:Crispy Rice Cakes in Chinese-style Seafood Stir-fry - Horoki (924521466).jpg", "Alpha from Melbourne, Australia", "CC BY-SA 2.0"],
+"cn18":["c", "File:Cold fresh noodles in spicy sauce, Deux fois plus de piment, Paris 001.jpg", "Guilhem Vellut from Paris, France", "CC BY 2.0"],
+"cn51":["c", "File:Squid, miso, cucumber salad (5442215090).jpg", "Jeremy Keith from Brighton & Hove, United Kingdom", "CC BY 2.0"],
+"cn58":["c", "File:锅巴肉 Crispy Fried Pork with Sweet and Sour Sauce - Original Taste.jpg", "avlxyz", "CC BY-SA 2.0"],
+"cn76":["c", "File:Nurungji-tang.jpg", "Jirka Matousek", "CC BY 2.0"],
+"cn67":["c", "File:Gonggal Braed.JPG", "hyolee2", "CC BY-SA 3.0"],
+"dubai-chewy-cookie":["c", "File:Dubai Chewy Cookie.jpg", "MichaellaaRubio", "CC BY 4.0"],
+"gimmari":["c", "File:Gimmari 김말이C1.jpg", "Wikimedia Commons", "CC BY-SA 4.0"],
+"meringue-roll":["c", "File:Izmir pavlova roll.jpg", "Samizambak", "CC0"],
+"croffle":["c", "File:Croffle 1.jpg", "Scudsvlad", "CC BY-SA 4.0"],
+"yogurt-ice-cream":["c", "File:Yogurt Ice Cream.jpg", "Ambar Paulina", "CC BY-SA 4.0"],
+"butter-tteok":["c", "File:Slices of butter mochi.jpg", "RudolfSchreier", "CC0"],
+"cn24":["g", "13277373", "박동식", "CC BY"],"aglio-olio":["c","File:Spaghetti aglio olio e peperoncino by matsuyuki retouched.jpg","matsuyuki","CC BY-SA 2.0"],
 "agujjim":["c","File:Korean.food-Agu.jjim-01.jpg","stu_spivack (a flickr user)","CC BY-SA 2.0"],
 "anchovy-stirfry":["c","File:Myeolchi-bokkeum 2.jpg","Eugene Kim","CC BY 2.0"],
 "apple-pie":[5479993,"Einladung_zum_Essen"],

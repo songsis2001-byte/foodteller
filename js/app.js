@@ -381,18 +381,25 @@ function loadPhotos(food) {
   const local = !pinned.length && typeof PHOTO_LOCAL !== 'undefined' && PHOTO_LOCAL[food.id];
   if (local) {
     const isCommons = local[0] === 'c';
+    const isGongu = local[0] === 'g';
     const grid = document.getElementById('photo-grid');
     grid.classList.add('single');
     grid.innerHTML =
-      (isCommons
+      (isGongu
+        ? '<figure class="photo"><a href="https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=' + esc(String(local[1])) + '&amp;menuNo=200023" target="_blank" rel="noopener">'
+        : isCommons
         ? '<figure class="photo"><a href="https://commons.wikimedia.org/wiki/' + encodeURIComponent(local[1]).replace(/%3A/g, ':') + '" target="_blank" rel="noopener">'
         : '<figure class="photo"><a href="https://pixabay.com/photos/id-' + esc(String(local[0])) + '/" target="_blank" rel="noopener">') +
       '<img src="/images/food/' + esc(food.id) + '.jpg" alt="' + esc(food.name) + ' 사진" loading="lazy"></a>' +
-      '<figcaption>' + (isCommons
+      '<figcaption>' + (isGongu
+        ? esc(String(local[2]).slice(0, 40)) + ' · ' + esc(local[3]) + ' · 한국저작권위원회 공유마당'
+        : isCommons
         ? esc(String(local[2]).slice(0, 40)) + ' · ' + esc(local[3]) + ' · 위키미디어 공용'
         : esc(String(local[1]).slice(0, 40)) + ' · Pixabay') + '</figcaption></figure>';
     const n = document.querySelector('#photos .photo-note');
-    if (n) n.textContent = isCommons
+    if (n) n.textContent = isGongu
+      ? '푸드텔러가 직접 확인해서 고른 공유마당의 자유 이용 사진이에요. 사진을 누르면 원본과 이용 조건을 볼 수 있어요.'
+      : isCommons
       ? '푸드텔러가 직접 확인해서 고른 위키미디어 공용의 자유 이용 사진이에요. 사진을 누르면 원본과 라이선스를 볼 수 있어요.'
       : '푸드텔러가 직접 확인해서 고른 Pixabay 무료 사진이에요. 실제 음식과 모양이 조금 다를 수 있어요.';
     document.getElementById('photos').hidden = false;
