@@ -2,8 +2,13 @@
 // Pixabay: id: [Pixabay 사진 번호, 올린 사람]
 // 위키미디어 공용: id: ["c", 파일 이름, 작성자, 라이선스]
 // 공유마당: id: ["g", 저작물 번호, 작성자, 이용 조건]
+// 푸드텔러 자체 이미지: id: ["f"]
 // 사진 파일은 /images/food/<id>.jpg 에 저장돼 있어요.
 var PHOTO_LOCAL = {
+"pizza-seolgi":["f"],
+"bomdong-bibimbap":[8310695,"San2film"],
+"cn31":[5233519,"xiuqilong"],
+"salt-bread":[4864283,"pannimia"],
 "d16":["c", "File:Egg salad 01.jpg", "Mushki Brichta", "CC BY-SA 4.0"],
 "cn52":["c", "File:Crispy Rice Cakes in Chinese-style Seafood Stir-fry - Horoki (924521466).jpg", "Alpha from Melbourne, Australia", "CC BY-SA 2.0"],
 "cn18":["c", "File:Cold fresh noodles in spicy sauce, Deux fois plus de piment, Paris 001.jpg", "Guilhem Vellut from Paris, France", "CC BY 2.0"],
