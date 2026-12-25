@@ -306,7 +306,7 @@ a:hover { color: var(--accent); }
   .section { padding: 40px 40px 8px; }
   .section h2 { font-size: 23px; }
   .cat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
-  .info-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .info-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .info-card strong { font-size: 17px; }
   .info-card span { font-size: 14px; }
 
@@ -508,3 +508,30 @@ a.cat-card { color: var(--text); }
 .spin-row .spin-btn { margin: 0; flex: 1; }
 .shuffle-btn { flex: none; height: 54px; padding: 0 18px; border: 1px solid var(--line); border-radius: 14px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; color: var(--text); cursor: pointer; }
 .shuffle-btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- 음식 페이지 추가 칸 ---------- */
+.x-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.x-list li { display: grid; grid-template-columns: 180px 1fr; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #FFFFFF; }
+.x-list strong { font-size: 15px; color: var(--accent); }
+.x-list span { font-size: 15px; line-height: 1.7; }
+@media (max-width: 640px) { .x-list li { grid-template-columns: 1fr; gap: 4px; } }
+.x-note { margin-top: 10px; font-size: 13px; color: var(--text-sub); line-height: 1.7; }
+.x-note a { color: var(--accent); }
+.x-label { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; font-weight: 700; margin: 10px 0 12px; }
+.x-label input { height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.x-modes { margin-bottom: 12px; }
+.x-out { line-height: 1.8; }
+.x-out span { font-size: 13px; color: var(--text-sub); }
+.x-algs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.x-alg { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #FFF4E0; color: #8A4B00; font-size: 14px; font-weight: 700; border: 1px solid #F2D9B0; }
+.x-faq { border: 1px solid var(--line); border-radius: 14px; background: #FFFFFF; margin-top: 8px; }
+.x-faq summary { cursor: pointer; padding: 14px 16px; font-weight: 700; font-size: 15px; list-style: none; position: relative; padding-right: 40px; }
+.x-faq summary::-webkit-details-marker { display: none; }
+.x-faq summary::after { content: '+'; position: absolute; right: 16px; top: 12px; font-size: 20px; color: var(--accent); }
+.x-faq[open] summary::after { content: '−'; }
+.x-faq p { padding: 0 16px 14px; margin: 0; line-height: 1.8; color: var(--text-sub); }
+.x-share { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.x-share-btn { height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--accent); background: #FFFFFF; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.x-share-btn[data-share="native"] { background: var(--accent); color: #FFFFFF; }
+.x-share-msg { margin-top: 8px; font-size: 13px; color: var(--accent); word-break: break-all; }
+.info-card.choose { background: #FFF4E0; border-color: #F2D9B0; }
