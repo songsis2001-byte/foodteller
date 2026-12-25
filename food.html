@@ -6,7 +6,7 @@
     // 예전 주소(food.html?id=…)로 들어오면 음식별 페이지로 옮겨 줘요
     (function () {
       var q = new URLSearchParams(location.search);
-      if (q.get('id') && !q.get('render')) location.replace('/food/' + encodeURIComponent(q.get('id')) + '.html');
+      if (q.get('id') && !q.get('render')) location.replace('/food/' + encodeURIComponent(q.get('id')));
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -60,13 +60,13 @@
   </div>
 </footer>
 
-<script src="js/foods.js"></script>
+<script src="js/foods.js?v=20261225a"></script>
 <script src="js/photo-terms.js"></script>
-<script src="js/photo-local.js?v=20261223a"></script>
-<script src="js/recipes.js"></script>
-<script src="js/recipes-detail.js"></script>
-<script src="js/describe.js"></script>
+<script src="js/photo-local.js?v=20261225a"></script>
+<script src="js/recipes.js?v=20261225a"></script>
+<script src="js/recipes-detail.js?v=20261225a"></script>
+<script src="js/describe.js?v=20261225a"></script>
 <script src="js/disposal.js"></script>
-<script src="js/app.js?v=20261224b"></script>
+<script src="js/app.js?v=20261225a"></script>
 </body>
 </html>
