@@ -535,3 +535,17 @@ a.cat-card { color: var(--text); }
 .x-share-btn[data-share="native"] { background: var(--accent); color: #FFFFFF; }
 .x-share-msg { margin-top: 8px; font-size: 13px; color: var(--accent); word-break: break-all; }
 .info-card.choose { background: #FFF4E0; border-color: #F2D9B0; }
+
+/* 자세한 레시피: 도구, 요리 기법, 확인 문장 */
+.recipe-tools { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.recipe-tools li { font-size: 14px; padding: 6px 12px; border-radius: 999px; background: #EEF3FB; color: #2B4A7A; }
+.ing-group { margin: 12px 0 6px; font-size: 14px; font-weight: 700; color: var(--accent); }
+.recipe-skills { margin: 0; display: grid; gap: 8px; }
+.recipe-skills div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.recipe-skills dt { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.recipe-skills dd { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-sub); }
+.step-title { font-size: 15px; }
+.step-check { margin-top: 6px !important; font-size: 14px !important; color: #1F6B4F !important; background: #EEF7F2; padding: 6px 10px; border-radius: 8px; }
+.step-check span { font-weight: 700; margin-right: 6px; }
+.recipe-tip ul { margin: 6px 0 0; padding-left: 18px; }
+.recipe-tip li { margin: 2px 0; }

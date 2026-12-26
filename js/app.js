@@ -226,25 +226,46 @@ function initDetail() {
   const recipe = detail || ((typeof RECIPES !== 'undefined') ? RECIPES[food.name] : null);
   const heatClassOf = function (h) { return /센불/.test(h) ? 'high' : /중불/.test(h) ? 'mid' : /약불/.test(h) ? 'low' : /오븐/.test(h) ? 'oven' : 'prep'; };
   if (recipe) {
+    // 자세한 레시피 순서: [제목, 불 세기, 설명, 참고 번호 배열 또는 '이렇게 되면 다음으로' 확인 문장]
     const steps = detail
-      ? detail.steps.map(function (st) { return { title: st[0], heat: st[1], text: st[2], refs: st[3] || [] }; })
-      : recipe.steps.map(function (st) { return { title: '', heat: st.heat, text: st.text, refs: [] }; });
+      ? detail.steps.map(function (st) { return { title: st[0], heat: st[1], text: st[2], refs: Array.isArray(st[3]) ? st[3] : [], check: typeof st[3] === 'string' ? st[3] : '' }; })
+      : recipe.steps.map(function (st) { return { title: '', heat: st.heat, text: st.text, refs: [], check: '' }; });
+    const sources = (detail && detail.sources) || [];
+    // 재료는 '# 바닥' 처럼 #으로 시작하면 소제목이 돼요
+    const ingHtml = (function () {
+      let out = '', open = false;
+      recipe.ingredients.forEach(function (t) {
+        if (t.charAt(0) === '#') { if (open) out += '</ul>'; out += '<p class="ing-group">' + esc(t.replace(/^#\s*/, '')) + '</p><ul class="ingredients">'; open = true; }
+        else { if (!open) { out += '<ul class="ingredients">'; open = true; } out += '<li>' + esc(t) + '</li>'; }
+      });
+      return out + (open ? '</ul>' : '');
+    })();
+    const toolsHtml = (detail && detail.tools && detail.tools.length)
+      ? '<h3>필요한 도구</h3><ul class="recipe-tools">' + detail.tools.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '';
+    const skillsHtml = (detail && detail.skills && detail.skills.length)
+      ? '<h3>미리 알아 두면 쉬워요</h3><dl class="recipe-skills">' + detail.skills.map(function (k) { return '<div><dt>' + esc(k[0]) + '</dt><dd>' + esc(k[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
+    const tipsList = (detail && detail.tips && detail.tips.length)
+      ? '<div class="recipe-tip"><strong>실패하지 않는 팁</strong><ul>' + detail.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '';
     const refLink = function (n) {
-      const src = detail.sources[n - 1];
+      const src = sources[n - 1];
       return src ? '<a class="ref" href="' + esc(src[1]) + '" target="_blank" rel="noopener" title="' + esc(src[0]) + '">[' + n + ']</a>' : '';
     };
     html += '<section class="section recipe"><h2>집밥 레시피</h2>' +
       '<div class="recipe-meta"><span>' + esc(recipe.serving) + '</span><span>' + esc(recipe.time) + '</span></div>' +
-      '<h3>재료</h3><ul class="ingredients">' + recipe.ingredients.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      toolsHtml +
+      '<h3>재료</h3>' + ingHtml +
+      skillsHtml +
       '<h3>만드는 법</h3><ol class="recipe-steps">' + steps.map(function (st, i) {
         return '<li><span class="num">' + (i + 1) + '</span><div>' +
           (st.title ? '<strong class="step-title">' + esc(st.title) + '</strong> ' : '') +
           '<span class="heat ' + heatClassOf(st.heat) + '">' + esc(st.heat) + '</span>' +
-          '<p>' + esc(st.text) + (st.refs.length ? ' ' + st.refs.map(refLink).join('') : '') + '</p></div></li>';
+          '<p>' + esc(st.text) + (st.refs.length ? ' ' + st.refs.map(refLink).join('') : '') + '</p>' +
+          (st.check ? '<p class="step-check"><span>이렇게 되면 OK</span>' + esc(st.check) + '</p>' : '') + '</div></li>';
       }).join('') + '</ol>' +
+      tipsList +
       (recipe.tip ? '<div class="recipe-tip"><strong>팁</strong> ' + esc(recipe.tip) + '</div>' : '') +
-      (detail
-        ? '<h3>참고한 레시피</h3><ol class="recipe-sources">' + detail.sources.map(function (s) { return '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>'; }).join('') + '</ol>' +
+      (sources.length
+        ? '<h3>참고한 레시피</h3><ol class="recipe-sources">' + sources.map(function (s) { return '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>'; }).join('') + '</ol>' +
           '<p class="note">위 레시피들을 비교해 푸드텔러가 쉽게 다시 정리했어요. 불 세기와 시간은 화구에 따라 조금씩 달라요.</p>'
         : '<p class="note">여러 요리 사이트와 가정식 조리법을 참고해 푸드텔러가 쉽게 다시 정리했어요. 불 세기와 시간은 화구에 따라 조금씩 달라요. ' +
           '<a href="https://www.10000recipe.com/recipe/list.html?q=' + encodeURIComponent(food.name.replace(/\s*\(.*?\)/g, '')) + '" target="_blank" rel="noopener">다른 레시피 더 보기 (만개의레시피) ›</a></p>') +

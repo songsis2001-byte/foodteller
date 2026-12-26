@@ -284,7 +284,7 @@
     autocomplete(input, list, recipes, function (it) {
       input.value = it.name;
       body.innerHTML = '';
-      it.r.ingredients.forEach(function (t) { addRow(parseIngredient(t)); });
+      it.r.ingredients.forEach(function (t) { if (t.charAt(0) !== '#') addRow(parseIngredient(t)); });
       var s = String(it.r.serving).match(/(\d+)\s*인분/);
       servEl.value = s ? s[1] : 1;
       document.getElementById('cc-link').innerHTML = '<a href="/food/' + encodeURIComponent(it.id) + '">' + esc(it.name) + ' 레시피 보기 ›</a> · 분량: ' + esc(it.r.serving);
