@@ -67,7 +67,7 @@
     if (loading) return;
     loading = true;
     var s = document.createElement('script');
-    s.src = '/js/foods.js?v=20261225a';
+    s.src = '/js/foods.js?v=20261226a';
     s.onload = function () {
       try {
         var names = {};
