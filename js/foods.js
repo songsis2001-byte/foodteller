@@ -1288,6 +1288,28 @@ var SEA_TYPES = {
   freshweed: { s: '생 {n}{은} 물기를 빼고 냉장해서 가능한 빨리 드세요. 한 번 먹을 양씩 나눠 냉동해도 좋아요.', st: ['두지 않기', '가능한 빨리', '가능 (소분해서)'], src: ['mfds'] },
   raw: { s: '{n}{은} 날로 먹는 해산물이라 사 온 날 바로 드세요. 실온에 두지 마세요.', st: ['두지 않기', '당일 섭취 권장', '권장하지 않음'], src: ['mfds'] }
 };
+// 해산물 종류에 맞는 "이럴 땐 버리세요" 문구를 골라요 (조개 문구는 살아 있는 조개에만 써요)
+var SEA_FILLET = ['연어 (필렛)', '대구살', '참치 (생)', '동태 (냉동 명태)', '코다리'];
+var SEA_NO_CLOSE = ['맛조개', '새조개'];
+var SEA_SNAIL = ['전복', '소라', '고둥'];
+var SEA_OCTOPUS = ['낙지', '문어', '주꾸미'];
+function seaDiscard(name, type) {
+  if (type === 'freshweed') return ['비린내가 심하거나 시큼한 냄새가 날 때', '물러지고 끈적일 때', '색이 누렇게 변하고 녹아내릴 때'];
+  var last;
+  if (type === 'fatty' || type === 'lean' || type === 'lean2' || type === 'fish')
+    last = SEA_FILLET.indexOf(name) !== -1 ? '살 색이 누렇게 변했을 때' : '눈이 흐려지고 색이 누렇게 변했을 때';
+  else if (type === 'shrimp') last = name.indexOf('살') !== -1 ? '색이 탁하거나 검게 변했을 때' : '머리가 검게 변하고 살이 물렀을 때';
+  else if (type === 'squid' || SEA_OCTOPUS.indexOf(name) !== -1) last = '살이 흐물거리고 색이 탁해졌을 때';
+  else if (type === 'livecrab') last = name.indexOf('살') !== -1 ? '색이 누렇거나 검게 변했을 때' : '살이 물러져 껍데기 안이 비었을 때';
+  else if (type === 'shucked') last = '담긴 물이 탁하고 거품이 생겼을 때';
+  else if (type === 'raw' || name === '미더덕') last = '모양이 무너지고 흐물흐물할 때';
+  else if (type === 'jeotgal') last = '곰팡이가 피었을 때';
+  else if (type === 'processed') last = '곰팡이가 보이거나 포장이 부풀었을 때';
+  else if (SEA_SNAIL.indexOf(name) !== -1) last = '건드려도 움직임이 없고 살이 축 늘어졌을 때';
+  else if (SEA_NO_CLOSE.indexOf(name) !== -1) last = '껍데기가 깨졌거나 건드려도 반응이 없을 때';
+  else last = '껍데기가 깨졌거나 벌어진 채 닫히지 않을 때';
+  return ['비린내가 심하거나 암모니아 냄새가 날 때', '살이 물러지고 끈적일 때', last];
+}
 function sea(id, name, cat, type) {
   var t = SEA_TYPES[type];
   var dry = type === 'dried' || type === 'seaweed' || type === 'can';
@@ -1301,7 +1323,7 @@ function sea(id, name, cat, type) {
       : ['물기를 닦고 랩이나 밀폐 용기에 담기', '냉장고 가장 안쪽이나 아래 칸에 두기', '해동은 냉장실에서 하고, 녹인 건 다시 얼리지 않기'],
     discard: dry
       ? ['곰팡이가 보일 때', '눅눅하고 쩐내가 날 때', '통조림이 부풀거나 찌그러졌을 때']
-      : ['비린내가 심하거나 암모니아 냄새가 날 때', '살이 물러지고 끈적일 때', '조개 껍데기가 벌어진 채 닫히지 않을 때'],
+      : seaDiscard(name, type),
     sources: t.src
   };
   if (t.op) food.opened = { room: t.op[0], fridge: t.op[1], freezer: t.op[2] };
