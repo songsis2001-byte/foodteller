@@ -22,7 +22,7 @@ function findCategory(id) {
 
 // 음식마다 따로 만든 페이지 주소 (/food/아이디.html)
 function foodLink(food) {
-  return '/food/' + encodeURIComponent(food.id);
+  return '/food/' + (food.page || encodeURIComponent(food.id));
 }
 
 // 띄어쓰기를 무시하고 비교해요 ("깐마늘"로 검색해도 "깐 마늘"이 나오게)
@@ -93,7 +93,13 @@ function initSearch() {
       return;
     }
 
-    const matches = FOODS.filter(function (f) { return normalize(f.name).includes(q); }).slice(0, 8);
+    // '돈까스'→'돈가스'처럼 다르게 쓰는 이름도 찾고, 이름이 딱 맞거나 앞에서 맞는 음식을 먼저 보여줘요
+    const q2 = typeof foodAlias === 'function' ? normalize(foodAlias(q)) : q;
+    const rank = function (f) { const n = normalize(f.name.replace(/\s*\(.*?\)/g, '')); return n === q || n === q2 ? 0 : n.startsWith(q) || n.startsWith(q2) ? 1 : 2; };
+    const matches = FOODS.filter(function (f) { const n = normalize(f.name); return n.includes(q) || n.includes(q2); })
+      .map(function (f, i) { return { f: f, i: i, r: rank(f) }; })
+      .sort(function (a, b) { return a.r - b.r || a.i - b.i; })
+      .slice(0, 8).map(function (x) { return x.f; });
 
     if (matches.length === 0) {
       list.innerHTML = '<li class="search-empty">아직 등록되지 않은 식품이에요.</li>';

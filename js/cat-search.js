@@ -67,13 +67,13 @@
     if (loading) return;
     loading = true;
     var s = document.createElement('script');
-    s.src = '/js/foods.js?v=20261226a';
+    s.src = '/js/foods.js?v=20261230a';
     s.onload = function () {
       try {
         var names = {};
         (CATEGORIES || []).forEach(function (c) { names[c.id] = c.name; });
         allItems = FOODS.map(function (f) {
-          return { name: f.name, href: '/food/' + f.id, cat: names[f.cat] || '' };
+          return { name: f.name, href: '/food/' + (f.page || f.id), cat: names[f.cat] || '' };
         });
       } catch (e) { allItems = []; }
       done();

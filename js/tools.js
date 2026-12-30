@@ -172,7 +172,7 @@
         html += '<p class="tool-note">이 방법은 정해진 날짜가 없어요. 위 안내와 포장에 적힌 날짜를 따르세요.</p>';
         chosenEnd = null;
       }
-      html += '<p class="tool-link"><a href="/food/' + encodeURIComponent(chosen.id) + '">' + esc(chosen.name) + ' 보관법 자세히 보기 ›</a></p>';
+      html += '<p class="tool-link"><a href="/food/' + (chosen.page || encodeURIComponent(chosen.id)) + '">' + esc(chosen.name) + ' 보관법 자세히 보기 ›</a></p>';
       out.innerHTML = html;
       out.hidden = false;
       var save = document.getElementById('st-save');
