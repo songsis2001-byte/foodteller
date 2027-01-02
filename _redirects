@@ -92,10 +92,6 @@
 /food/v27.html /food/lettuce#v27 301
 /food/v32 /food/cabbage#v32 301
 /food/v32.html /food/cabbage#v32 301
-/food/v2 /food/v1#v2 301
-/food/v2.html /food/v1#v2 301
-/food/v53 /food/v54#v53 301
-/food/v53.html /food/v54#v53 301
 /food/v55 /food/v54#v55 301
 /food/v55.html /food/v54#v55 301
 /food/v56 /food/v54#v56 301
@@ -114,16 +110,6 @@
 /food/v77.html /food/potato#v77 301
 /food/v76 /food/sweet-potato#v76 301
 /food/v76.html /food/sweet-potato#v76 301
-/food/v81 /food/mushroom#v81 301
-/food/v81.html /food/mushroom#v81 301
-/food/v82 /food/mushroom#v82 301
-/food/v82.html /food/mushroom#v82 301
-/food/v83 /food/mushroom#v83 301
-/food/v83.html /food/mushroom#v83 301
-/food/v84 /food/mushroom#v84 301
-/food/v84.html /food/mushroom#v84 301
-/food/v85 /food/mushroom#v85 301
-/food/v85.html /food/mushroom#v85 301
 /food/v87 /food/mushroom#v87 301
 /food/v87.html /food/mushroom#v87 301
 /food/fr1 /food/apple#fr1 301
@@ -132,8 +118,6 @@
 /food/fr2.html /food/apple#fr2 301
 /food/fr3 /food/pear#fr3 301
 /food/fr3.html /food/pear#fr3 301
-/food/fr5 /food/persimmon#fr5 301
-/food/fr5.html /food/persimmon#fr5 301
 /food/fr8 /food/fr6#fr8 301
 /food/fr8.html /food/fr6#fr8 301
 /food/fr95 /food/tangerine#fr95 301
@@ -146,8 +130,6 @@
 /food/fr12.html /food/fr9#fr12 301
 /food/fr66 /food/fr16#fr66 301
 /food/fr66.html /food/fr16#fr66 301
-/food/fr19 /food/grape#fr19 301
-/food/fr19.html /food/grape#fr19 301
 /food/fr20 /food/grape#fr20 301
 /food/fr20.html /food/grape#fr20 301
 /food/fr21 /food/grape#fr21 301
@@ -186,8 +168,6 @@
 /food/fr80.html /food/fr86#fr80 301
 /food/fr82 /food/fr86#fr82 301
 /food/fr82.html /food/fr86#fr82 301
-/food/fr83 /food/fr86#fr83 301
-/food/fr83.html /food/fr86#fr83 301
 /food/fr84 /food/fr86#fr84 301
 /food/fr84.html /food/fr86#fr84 301
 /food/fr85 /food/fr86#fr85 301
@@ -210,8 +190,6 @@
 /food/m62.html /food/chicken#m62 301
 /food/m63 /food/chicken#m63 301
 /food/m63.html /food/chicken#m63 301
-/food/m64 /food/chicken#m64 301
-/food/m64.html /food/chicken#m64 301
 /food/m65 /food/chicken#m65 301
 /food/m65.html /food/chicken#m65 301
 /food/m66 /food/chicken#m66 301
@@ -260,8 +238,6 @@
 /food/sf60.html /food/shrimp#sf60 301
 /food/sf61 /food/shrimp#sf61 301
 /food/sf61.html /food/shrimp#sf61 301
-/food/sf62 /food/shrimp#sf62 301
-/food/sf62.html /food/shrimp#sf62 301
 /food/sf63 /food/shrimp#sf63 301
 /food/sf63.html /food/shrimp#sf63 301
 /food/sf64 /food/shrimp#sf64 301
@@ -298,8 +274,6 @@
 /food/d44.html /food/butter#d44 301
 /food/d45 /food/butter#d45 301
 /food/d45.html /food/butter#d45 301
-/food/d30 /food/d29#d30 301
-/food/d30.html /food/d29#d30 301
 /food/d98 /food/d93#d98 301
 /food/d98.html /food/d93#d98 301
 /food/d91 /food/d89#d91 301
@@ -348,5 +322,3 @@
 /food/cn35.html /food/gunmandu#cn35 301
 /food/cn72 /food/cn71#cn72 301
 /food/cn72.html /food/cn71#cn72 301
-/food/cn73 /food/malatang#cn73 301
-/food/cn73.html /food/malatang#cn73 301
