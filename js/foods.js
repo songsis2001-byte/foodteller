@@ -2490,3 +2490,8 @@ function foodAlias(text) {
   var q = String(text).replace(/\s+/g, '');
   return FOOD_ALIAS[q] || q;
 }
+
+// 생채소나 찬 해물이 든 음식은 얼리면 식감이 망가져요
+FOODS.forEach(function (f) {
+  if (['cn50', 'cn51', 'banh-mi'].indexOf(f.id) !== -1) f.storage = Object.assign({}, f.storage, { freezer: '권장하지 않음' });
+});

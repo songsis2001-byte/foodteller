@@ -430,12 +430,12 @@ function loadPhotos(food) {
         : esc(String(local[1]).slice(0, 40)) + ' · Pixabay') + '</figcaption></figure>';
     const n = document.querySelector('#photos .photo-note');
     if (n) n.textContent = isOwn
-      ? '푸드텔러가 준비한 참고용 이미지예요. 실제 음식과 모양이 조금 다를 수 있어요.'
+      ? '참고용 이미지예요. 실제 음식과 다를 수 있어요.'
       : isGongu
-      ? '푸드텔러가 직접 확인해서 고른 공유마당의 자유 이용 사진이에요. 사진을 누르면 원본과 이용 조건을 볼 수 있어요.'
+      ? '사진을 누르면 원본과 이용 조건을 볼 수 있어요.'
       : isCommons
-      ? '푸드텔러가 직접 확인해서 고른 위키미디어 공용의 자유 이용 사진이에요. 사진을 누르면 원본과 라이선스를 볼 수 있어요.'
-      : '푸드텔러가 직접 확인해서 고른 Pixabay 무료 사진이에요. 실제 음식과 모양이 조금 다를 수 있어요.';
+      ? '사진을 누르면 원본과 라이선스를 볼 수 있어요.'
+      : '실제 음식과 모양이 다를 수 있어요.';
     document.getElementById('photos').hidden = false;
     return;
   }
@@ -473,7 +473,9 @@ function loadPhotos(food) {
 function renderStorage(food, values) {
   document.getElementById('storage-list').innerHTML = ['room', 'fridge', 'freezer'].map(function (key) {
     const info = STORAGE_INFO[key];
-    const isRec = food.recommend === key;
+    // 개봉 후에 실온에 두면 안 되는 식품은 냉장을 추천해요
+    const best = /^(두지 않기|권장하지 않음)/.test(values[food.recommend] || '') ? 'fridge' : food.recommend;
+    const isRec = best === key;
     return '<div class="storage ' + key + (isRec ? ' recommend' : '') + '">' +
       '<div class="icon">' + info.icon + '</div>' +
       '<div><span class="label">' + info.label + (isRec ? ' · 추천' : '') + '</span>' +
